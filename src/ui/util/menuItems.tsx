@@ -464,6 +464,14 @@ export const menuItems: (MenuItemLink | MenuItemHeader)[] = [
 			},
 			{
 				type: "link",
+				active: (pageID) => pageID === "career",
+				league: true,
+				commandPalette: true,
+				path: ["career"],
+				text: "Кар'єра",
+			},
+			{
+				type: "link",
 				active: (pageID) => pageID === "hallOfFame",
 				league: true,
 				commandPalette: true,

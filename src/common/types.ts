@@ -772,6 +772,8 @@ export type GameAttributesLeague = {
 	tradeProposalsSeed: number;
 	tragicDeathRate: number;
 	tragicDeaths?: TragicDeaths;
+	// Career mode - the player whose career is being followed
+	careerPid?: number;
 	userTid: number;
 	userTids: number[];
 	weightFactor: number;
@@ -1974,6 +1976,9 @@ export type Local = {
 		resolve: () => void;
 		phase: number;
 		season: number;
+
+		// Career mode - also stop when this player retires
+		stopOnRetirePid?: number;
 
 		// Time in milliseconds of the start of auto play
 		start: number;

@@ -1,4 +1,4 @@
-import { PHASE } from "../../../common/constants.ts";
+import { PHASE, PLAYER } from "../../../common/constants.ts";
 import { league } from "../index.ts";
 import { idb } from "../../db/index.ts";
 import {
@@ -107,7 +107,16 @@ const finalize = async (
 	// Save a reference, since local.autoPlayUntil might be cleared during an await below, if the user stops auto play
 	const autoPlayUntil = local.autoPlayUntil;
 	if (autoPlayUntil) {
-		if (autoPlayStopsAt(autoPlayUntil, g.get("season"), phase)) {
+		let careerOver = false;
+		if (autoPlayUntil.stopOnRetirePid !== undefined) {
+			const p = await idb.merged.players.get(autoPlayUntil.stopOnRetirePid);
+			careerOver = !p || p.tid === PLAYER.RETIRED;
+		}
+
+		if (
+			careerOver ||
+			autoPlayStopsAt(autoPlayUntil, g.get("season"), phase)
+		) {
 			if (!saved) {
 				await save();
 				await updateStatus();

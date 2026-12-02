@@ -114,6 +114,7 @@ import {
 } from "../db/connectLeague.ts";
 import playMenu, { getUntilFreeAgencyWarning } from "./playMenu.ts";
 import toolsMenu from "./toolsMenu.ts";
+import career from "./career.ts";
 import eightyTwoZeroDraft from "./eightyTwoZeroDraft.ts";
 import {
 	addScheduledEventsUndo,
@@ -5582,6 +5583,7 @@ const api = {
 	leagueFileUpload,
 	playMenu,
 	toolsMenu,
+	career,
 	undoLog,
 	main: {
 		acceptContractNegotiation,

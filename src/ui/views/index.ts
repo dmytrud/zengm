@@ -108,6 +108,7 @@ export { default as TeamRecords } from "./TeamRecords.tsx";
 export { default as TeamStatDists } from "./TeamStatDists.tsx";
 export { default as TeamStats } from "./TeamStats.tsx";
 export { default as TragicDeaths } from "./TragicDeaths.tsx";
+export { default as Career } from "./Career.tsx";
 export { default as Trade } from "./Trade/index.tsx";
 export { default as TradeProposals } from "./TradeProposals.tsx";
 export { default as TradeSummary } from "./TradeSummary/index.tsx";

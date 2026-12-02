@@ -104,6 +104,7 @@ export { default as tradeProposals } from "./tradeProposals.ts";
 export { default as tradeSummary } from "./tradeSummary.ts";
 export { default as tradingBlock } from "./tradingBlock.ts";
 export { default as tragicDeaths } from "./tragicDeaths.ts";
+export { default as career } from "./career.ts";
 export { default as transactions } from "./transactions.ts";
 export { default as upcomingFreeAgents } from "./upcomingFreeAgents.ts";
 export { default as watchList } from "./watchList.ts";

@@ -1,0 +1,236 @@
+import { PLAYER, RATINGS } from "../../common/constants.ts";
+import { orderBy } from "../../common/utils.ts";
+import { player } from "../core/index.ts";
+import { idb } from "../db/index.ts";
+import { defineView } from "../util/defineView.ts";
+import { formatEventText } from "../util/formatEventText.ts";
+import { g, helpers } from "../util/index.ts";
+
+const STATS = [
+	"gp",
+	"gs",
+	"min",
+	"pts",
+	"trb",
+	"ast",
+	"stl",
+	"blk",
+	"fgp",
+	"tpp",
+	"ftp",
+	"per",
+	"ewa",
+	"ws",
+	"ws48",
+] as const;
+
+// Prospects and young players that can be followed in career mode
+const getCandidates = async () => {
+	const players = await idb.cache.players.indexGetAll("playersByTid", [
+		PLAYER.UNDRAFTED,
+		Infinity,
+	]);
+	const season = g.get("season");
+	const candidates = players
+		.filter((p) => {
+			if (p.tid === PLAYER.UNDRAFTED) {
+				return true;
+			}
+			return season - p.born.year <= 22;
+		})
+		.map((p) => {
+			const r = p.ratings.at(-1)!;
+			return {
+				pid: p.pid,
+				name: `${p.firstName} ${p.lastName}`,
+				age:
+					(p.tid === PLAYER.UNDRAFTED ? p.draft.year : season) - p.born.year,
+				pos: r.pos,
+				ovr: player.fuzzRating(r.ovr, r.fuzz),
+				pot: player.getDisplayPot(p, player.fuzzRating(r.pot, r.fuzz)),
+				prospect: p.tid === PLAYER.UNDRAFTED,
+				draftYear: p.draft.year,
+				abbrev:
+					p.tid >= 0 ? (g.get("teamInfoCache")[p.tid]?.abbrev ?? "") : "",
+				valueFuzz: p.valueFuzz,
+			};
+		});
+
+	return orderBy(candidates, "valueFuzz", "desc").slice(0, 150);
+};
+
+export default defineView({
+	id: "career",
+	load: async () => {
+		const careerPid = g.get("careerPid");
+		const season = g.get("season");
+		const phase = g.get("phase");
+		const basketball = __SPORT === "basketball";
+
+		const pRaw =
+			careerPid !== undefined
+				? await idb.merged.players.get(careerPid)
+				: undefined;
+
+		if (!pRaw) {
+			return {
+				basketball,
+				candidates: basketball ? await getCandidates() : [],
+				gameOver: g.get("gameOver"),
+				p: undefined,
+				phase,
+				season,
+			};
+		}
+
+		const formatOptions = {
+			attrs: [
+				"pid",
+				"firstName",
+				"lastName",
+				"age",
+				"born",
+				"college",
+				"hgt",
+				"weight",
+				"tid",
+				"draft",
+				"injury",
+				"contract",
+				"awards",
+				"jerseyNumber",
+				"hof",
+				"retiredYear",
+				"diedYear",
+				"injuries",
+				"statsTids",
+				"face",
+				"imgURL",
+				"value",
+			],
+			ratings: [
+				"season",
+				"age",
+				"ovr",
+				"pot",
+				"pos",
+				"skills",
+				...RATINGS,
+			],
+			stats: ["season", "tid", "abbrev", "age", ...STATS],
+			showNoStats: true,
+			showRookies: true,
+			showRetired: true,
+			fuzz: true,
+		} as const;
+		const abbrevs = await player.loadAbbrevs(formatOptions);
+		const p = player.createFormatter(formatOptions, abbrevs)(pRaw);
+		if (!p) {
+			throw new Error("Could not format player");
+		}
+
+		const playoffOptions = {
+			...formatOptions,
+			attrs: ["pid"],
+			ratings: [],
+			seasonType: "playoffs",
+		} as const;
+		const playoffAbbrevs = await player.loadAbbrevs(playoffOptions);
+		const pPlayoffs = player.createFormatter(
+			playoffOptions,
+			playoffAbbrevs,
+		)(pRaw);
+
+		// Timeline of everything that happened in the player's career
+		const eventsAll = orderBy(
+			[
+				...(await idb.merged.events.getAll({ pid: pRaw.pid })),
+				...(pRaw.draft.dpid !== undefined
+					? await idb.merged.events.getAll({ dpid: pRaw.draft.dpid })
+					: []),
+			],
+			"eid",
+			"asc",
+		);
+		const events = [];
+		const seenEids = new Set<number>();
+		for (const event of eventsAll) {
+			if (event.eid !== undefined) {
+				if (seenEids.has(event.eid)) {
+					continue;
+				}
+				seenEids.add(event.eid);
+			}
+			if (event.type === undefined || event.text === undefined) {
+				continue;
+			}
+			events.push({
+				eid: event.eid,
+				season: event.season,
+				type: event.type,
+				text: helpers.correctLinkLid(
+					g.get("lid"),
+					await formatEventText(event),
+				),
+			});
+		}
+
+		// Award counts, for the summary
+		const awardCounts: Record<string, number> = {};
+		for (const award of pRaw.awards) {
+			const type = award.type ?? "";
+			awardCounts[type] = (awardCounts[type] ?? 0) + 1;
+		}
+
+		const contracts = pRaw.contracts.map((c) => {
+			const total = c.amounts.reduce((sum, amount) => sum + amount, 0);
+			return {
+				type: c.type,
+				start: c.start,
+				exp: c.start + c.amounts.length - 1,
+				avg: c.amounts.length > 0 ? total / c.amounts.length : 0,
+				total,
+			};
+		});
+
+		const teamsPlayedFor = Array.from(new Set(pRaw.statsTids))
+			.filter((tid) => tid >= 0)
+			.map((tid) => {
+				const t = g.get("teamInfoCache")[tid];
+				return {
+					tid,
+					abbrev: t?.abbrev ?? "???",
+					name: t ? `${t.region} ${t.name}` : "???",
+				};
+			});
+
+		const peakOvr = Math.max(...p.ratings.map((r) => r.ovr));
+		const retired = pRaw.tid === PLAYER.RETIRED;
+
+		const t = pRaw.tid >= 0 ? g.get("teamInfoCache")[pRaw.tid] : undefined;
+
+		return {
+			basketball,
+			candidates: [],
+			gameOver: g.get("gameOver"),
+			p: {
+				...p,
+				careerStatsPlayoffs: pPlayoffs?.careerStatsPlayoffs,
+				statsPlayoffs: pPlayoffs?.stats ?? [],
+			},
+			awardCounts,
+			contracts,
+			events,
+			peakOvr,
+			retired,
+			teamName: t ? `${t.region} ${t.name}` : undefined,
+			teamsPlayedFor,
+			// Only revealed once the career is over
+			devTrait: retired ? pRaw.dev?.trait : undefined,
+			stats: STATS,
+			ratingKeys: RATINGS,
+			phase,
+			season,
+		};
+	},
+});

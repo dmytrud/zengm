@@ -164,6 +164,7 @@ export const routeInfos = {
 	"/l/:lid/frivolities/relatives/:pid": "relatives",
 	"/l/:lid/frivolities/roster_continuity": "rosterContinuity",
 	"/l/:lid/frivolities/tragic_deaths": "tragicDeaths",
+	"/l/:lid/career": "career",
 	"/l/:lid/all_star": "allStar",
 	"/l/:lid/all_star/teams": "allStarTeams",
 	"/l/:lid/all_star/teams/:season": "allStarTeams",

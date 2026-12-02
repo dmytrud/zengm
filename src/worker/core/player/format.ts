@@ -345,9 +345,9 @@ const processAttrs = (
 					output.draft.ovr,
 					p.ratings[0].fuzz,
 				);
-				output.draft.pot = player.fuzzRating(
-					player.getDisplayPot(p, output.draft.pot),
-					p.ratings[0].fuzz,
+				output.draft.pot = player.getDisplayPot(
+					p,
+					player.fuzzRating(output.draft.pot, p.ratings[0].fuzz),
 				);
 			}
 		} else if (attr === "draftAbbrev") {
@@ -674,9 +674,9 @@ const processRatings = (
 				}
 			} else if (attr === "pot" && fuzz) {
 				// Draft prospects only show an approximate potential
-				row.pot = player.fuzzRating(
-					player.getDisplayPot(p, pr.pot),
-					pr.fuzz,
+				row.pot = player.getDisplayPot(
+					p,
+					player.fuzzRating(pr.pot, pr.fuzz),
 				);
 			} else if (attr === "ovrs" || attr === "pots") {
 				row[attr] = fuzz ? player.fuzzOvrs(pr[attr], pr.fuzz) : pr[attr];

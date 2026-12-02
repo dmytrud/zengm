@@ -133,6 +133,7 @@ export const startAutoPlay = (
 	season: number,
 	phase: Phase,
 	conditions: Conditions,
+	stopOnRetirePid?: number,
 ) => {
 	cleanupAutoPlay();
 
@@ -144,6 +145,7 @@ export const startAutoPlay = (
 		phase,
 		season,
 		start: Date.now(),
+		stopOnRetirePid,
 	};
 	void lock.updateWorkerBusy();
 

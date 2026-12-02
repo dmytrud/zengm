@@ -49,7 +49,7 @@ const value = (
 	// Fuzz?
 	if (options.fuzz) {
 		ovr = fuzzRating(ratings.ovr, ratings.fuzz);
-		pot = fuzzRating(getDisplayPot(p, ratings.pot), ratings.fuzz);
+		pot = getDisplayPot(p, fuzzRating(ratings.pot, ratings.fuzz));
 	} else {
 		ovr = ratings.ovr;
 		pot = ratings.pot;
