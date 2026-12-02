@@ -1,5 +1,6 @@
 import type { Player } from "../../common/types.ts";
 import { formatPlayerAwardName } from "../../common/awards.ts";
+import { PHASE } from "../../common/constants.ts";
 import { idb } from "../db/index.ts";
 import { g } from "../util/index.ts";
 
@@ -41,7 +42,7 @@ const sumSeason = (p: Player, season: number, playoffs: boolean) => {
 		totals.ast += row.ast ?? 0;
 		totals.stl += row.stl ?? 0;
 		totals.blk += row.blk ?? 0;
-		if ((row.gp ?? 0) > 0 && !totals.tids.includes(row.tid)) {
+		if (row.tid >= 0 && !totals.tids.includes(row.tid)) {
 			totals.tids.push(row.tid);
 		}
 	}
@@ -116,12 +117,32 @@ const MOOD_TRAITS: Record<string, string> = {
 };
 
 export const getCareerDetails = async (p: Player) => {
+	const seasonsWithGames = new Set(
+		(p.stats as any[])
+			.filter((row) => !row.playoffs && (row.gp ?? 0) > 0)
+			.map((row) => row.season as number),
+	);
+
+	// Also include seasons after the draft where the player was in the league but did not play, like an unsigned free agent. Skip the current season until its regular season is over.
+	const currentSeason = g.get("season");
+	const lastFinishedSeason =
+		g.get("phase") > PHASE.PLAYOFFS ? currentSeason : currentSeason - 1;
+	const lastActiveSeason = Number.isFinite(p.retiredYear)
+		? p.retiredYear
+		: lastFinishedSeason;
+	const seasonsWithoutGames = new Set<number>();
+	for (const r of p.ratings) {
+		if (
+			r.season > p.draft.year &&
+			r.season <= Math.min(lastActiveSeason, lastFinishedSeason) &&
+			!seasonsWithGames.has(r.season)
+		) {
+			seasonsWithoutGames.add(r.season);
+		}
+	}
+
 	const seasons = Array.from(
-		new Set(
-			(p.stats as any[])
-				.filter((row) => !row.playoffs && (row.gp ?? 0) > 0)
-				.map((row) => row.season as number),
-		),
+		new Set([...seasonsWithGames, ...seasonsWithoutGames]),
 	).sort((a, b) => a - b);
 
 	const cumulative = { pts: 0, trb: 0, ast: 0 };
@@ -130,17 +151,21 @@ export const getCareerDetails = async (p: Player) => {
 	for (const season of seasons) {
 		const totals = sumSeason(p, season, false);
 		const playoffTotals = sumSeason(p, season, true);
-		const mainTid = totals.tids.at(-1)!;
-		const t = g.get("teamInfoCache")[mainTid];
+		const mainTid = totals.tids.at(-1);
+		const noTeam = mainTid === undefined;
+		const t =
+			mainTid !== undefined ? g.get("teamInfoCache")[mainTid] : undefined;
 
 		const teamSeason =
-			(await idb.cache.teamSeasons.indexGet("teamSeasonsByTidSeason", [
-				mainTid,
-				season,
-			])) ??
-			(await idb.merged.teamSeasons.getAll({ season })).find(
-				(ts) => ts.tid === mainTid,
-			);
+			mainTid === undefined
+				? undefined
+				: ((await idb.cache.teamSeasons.indexGet("teamSeasonsByTidSeason", [
+						mainTid,
+						season,
+					])) ??
+					(await idb.merged.teamSeasons.getAll({ season })).find(
+						(ts) => ts.tid === mainTid,
+					));
 
 		const numRounds = g.get("numGamesPlayoffSeries", season).length;
 
@@ -174,7 +199,7 @@ export const getCareerDetails = async (p: Player) => {
 			cumulative[key] = after;
 		}
 
-		const role = getRole(totals);
+		const role = noTeam ? "Без команди" : getRole(totals);
 		const playoffText = teamSeason
 			? getPlayoffText(teamSeason.playoffRoundsWon, numRounds)
 			: undefined;
@@ -205,6 +230,20 @@ export const getCareerDetails = async (p: Player) => {
 		if (gamesInjured >= 20) {
 			headlines.push("Сезон, зіпсований травмами");
 		}
+		if (!noTeam && totals.gp === 0) {
+			headlines.push(
+				gamesInjured > 0
+					? "Весь сезон пропустив через травму"
+					: "Весь сезон просидів на лавці",
+			);
+		}
+		if (noTeam) {
+			headlines.push(
+				gamesInjured >= 20
+					? "Сезон пропущено через травму"
+					: "Сезон без команди – жоден клуб не підписав контракт",
+			);
+		}
 		if (headlines.length === 0) {
 			headlines.push(
 				role === "Лідер команди" || role === "Стартер"
@@ -217,8 +256,9 @@ export const getCareerDetails = async (p: Player) => {
 		seasonSummaries.push({
 			season,
 			age: season - p.born.year,
-			team: t ? `${t.region} ${t.name}` : "???",
-			abbrev: t?.abbrev ?? "???",
+			team: t ? `${t.region} ${t.name}` : "Вільний агент",
+			abbrev: t?.abbrev ?? "FA",
+			noTeam,
 			numTeams: totals.tids.length,
 			won: teamSeason?.won,
 			lost: teamSeason?.lost,

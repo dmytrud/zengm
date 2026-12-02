@@ -19,8 +19,8 @@ const POS_MATCHES: Record<CareerPos, string[]> = {
 
 // Range of (true) pot for each talent level
 const TALENT_POT: Record<CareerTalent, [number, number]> = {
-	low: [0, 45],
-	medium: [45, 55],
+	low: [40, 47],
+	medium: [47, 55],
 	high: [55, 63],
 	top: [63, 101],
 };

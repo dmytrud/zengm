@@ -528,7 +528,13 @@ const Career = (props: View<"career">) => {
 											<div className="text-body-secondary">{s.role}</div>
 										</div>
 										<div className="fw-bold mb-1">{s.headline}</div>
-										<div>
+										{s.gp === 0 ? (
+											<div className="text-body-secondary">
+												Не зіграв жодної гри
+												{s.ovr !== undefined ? ` · OVR ${s.ovr}` : ""}
+											</div>
+										) : null}
+										<div className={s.gp === 0 ? "d-none" : undefined}>
 											{s.gp} ігор ({s.gs} у старті), {s.mpg.toFixed(1)} хв ·{" "}
 											{s.ppg.toFixed(1)} оч, {s.rpg.toFixed(1)} підб,{" "}
 											{s.apg.toFixed(1)} пер
@@ -551,7 +557,7 @@ const Career = (props: View<"career">) => {
 												</>
 											) : null}
 										</div>
-										<div>
+										<div className={s.noTeam ? "d-none" : undefined}>
 											Команда:{" "}
 											{s.won !== undefined ? `${s.won}-${s.lost}` : "?"}
 											{s.playoffText ? ` · ${s.playoffText}` : ""}
