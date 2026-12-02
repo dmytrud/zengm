@@ -739,7 +739,7 @@ const NewLeague = (props: View<"newLeague">) => {
 	);
 	const [currentScreen, setCurrentScreen] = useState<Screen>("default");
 	// Career mode - AI controls all teams, and after creating the league the user goes to the career page
-	const [careerMode, setCareerMode] = useState(false);
+	const [careerMode, setCareerMode] = useState(!!props.career);
 
 	// The main screen stays mounted (but hidden) while another screen is open, so nothing on it gets reset. It is only hidden after it finishes sliding out, hence this tracking which screen it was hidden for.
 	const [mainScreenHiddenFor, setMainScreenHiddenFor] = useState<
@@ -858,6 +858,8 @@ const NewLeague = (props: View<"newLeague">) => {
 		title = "Import League";
 	} else if (props.type === "custom") {
 		title = REAL_PLAYERS_INFO ? "New Custom League" : "New League";
+	} else if (props.career) {
+		title = "New Player Career";
 	} else if (props.type === "random") {
 		title = "New Random Players League";
 	} else if (props.type === "legends") {
@@ -992,10 +994,7 @@ const NewLeague = (props: View<"newLeague">) => {
 				analyticsEventLocal("new_league");
 			}
 
-			realtimeUpdate(
-				[],
-				careerModeActive ? `/l/${lid}/career` : `/l/${lid}`,
-			);
+			realtimeUpdate([], careerModeActive ? `/l/${lid}/career` : `/l/${lid}`);
 		} catch (error) {
 			dispatch({
 				type: "error",

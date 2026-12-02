@@ -15,7 +15,12 @@ import { getMetaAttribute } from "../db/metaAttributes.ts";
 const processInputs = (params: RouteParams<"newLeague">) => {
 	let type: "custom" | "random" | "real" | "legends" | "crossEra" = "custom";
 	let lid;
-	if (params.x === "random") {
+	let career = false;
+	if (params.x === "career") {
+		// Player career mode: random players league, AI controls all teams
+		type = "random";
+		career = true;
+	} else if (params.x === "random") {
 		type = "random";
 	} else if (params.x === "real") {
 		type = "real";
@@ -32,6 +37,7 @@ const processInputs = (params: RouteParams<"newLeague">) => {
 	}
 
 	return {
+		career,
 		lid,
 		type,
 	};
@@ -59,7 +65,7 @@ export const getRealTeamInfo = async () => {
 export default defineView({
 	id: "newLeague",
 	processInputs,
-	load: async ({ inputs: { lid, type } }) => {
+	load: async ({ inputs: { career, lid, type } }) => {
 		const godModeLimits = newLeagueGodModeLimits();
 
 		const overrides = await getMetaAttribute("defaultSettingsOverrides");
@@ -89,9 +95,10 @@ export default defineView({
 		const newLid = await getNewLeagueLid();
 
 		return {
+			career,
 			lid: undefined,
 			difficulty: defaultSettings.difficulty,
-			name: `League ${newLid}`,
+			name: career ? `Career ${newLid}` : `League ${newLid}`,
 			realTeamInfo: await getRealTeamInfo(),
 			type,
 			godModeLimits,

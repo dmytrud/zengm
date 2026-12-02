@@ -44,15 +44,13 @@ const getCandidates = async () => {
 			return {
 				pid: p.pid,
 				name: `${p.firstName} ${p.lastName}`,
-				age:
-					(p.tid === PLAYER.UNDRAFTED ? p.draft.year : season) - p.born.year,
+				age: (p.tid === PLAYER.UNDRAFTED ? p.draft.year : season) - p.born.year,
 				pos: r.pos,
 				ovr: player.fuzzRating(r.ovr, r.fuzz),
 				pot: player.getDisplayPot(p, player.fuzzRating(r.pot, r.fuzz)),
 				prospect: p.tid === PLAYER.UNDRAFTED,
 				draftYear: p.draft.year,
-				abbrev:
-					p.tid >= 0 ? (g.get("teamInfoCache")[p.tid]?.abbrev ?? "") : "",
+				abbrev: p.tid >= 0 ? (g.get("teamInfoCache")[p.tid]?.abbrev ?? "") : "",
 				valueFuzz: p.valueFuzz,
 			};
 		});
@@ -109,15 +107,7 @@ export default defineView({
 				"imgURL",
 				"value",
 			],
-			ratings: [
-				"season",
-				"age",
-				"ovr",
-				"pot",
-				"pos",
-				"skills",
-				...RATINGS,
-			],
+			ratings: ["season", "age", "ovr", "pot", "pos", "skills", ...RATINGS],
 			stats: ["season", "tid", "abbrev", "age", ...STATS],
 			showNoStats: true,
 			showRookies: true,

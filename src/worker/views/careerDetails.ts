@@ -84,7 +84,11 @@ const getPlayoffText = (playoffRoundsWon: number, numRounds: number) => {
 	return `Вибули в ${playoffRoundsWon + 1}-му раунді`;
 };
 
-const MILESTONES: { key: "pts" | "trb" | "ast"; label: string; values: number[] }[] = [
+const MILESTONES: {
+	key: "pts" | "trb" | "ast";
+	label: string;
+	values: number[];
+}[] = [
 	{
 		key: "pts",
 		label: "очок",
@@ -128,10 +132,11 @@ export const getCareerDetails = async (p: Player) => {
 		const mainTid = totals.tids.at(-1)!;
 		const t = g.get("teamInfoCache")[mainTid];
 
-		const teamSeason = await idb.cache.teamSeasons.indexGet(
-			"teamSeasonsByTidSeason",
-			[mainTid, season],
-		) ??
+		const teamSeason =
+			(await idb.cache.teamSeasons.indexGet("teamSeasonsByTidSeason", [
+				mainTid,
+				season,
+			])) ??
 			(await idb.merged.teamSeasons.getAll({ season })).find(
 				(ts) => ts.tid === mainTid,
 			);
@@ -149,7 +154,10 @@ export const getCareerDetails = async (p: Player) => {
 			.map((award) => award.type ?? "");
 
 		const injuries = p.injuries.filter((injury) => injury.season === season);
-		const gamesInjured = injuries.reduce((sum, injury) => sum + injury.games, 0);
+		const gamesInjured = injuries.reduce(
+			(sum, injury) => sum + injury.games,
+			0,
+		);
 
 		const milestones: string[] = [];
 		for (const { key, label, values } of MILESTONES) {
@@ -157,7 +165,9 @@ export const getCareerDetails = async (p: Player) => {
 			const after = before + totals[key] + playoffTotals[key];
 			for (const value of values) {
 				if (before < value && after >= value) {
-					milestones.push(`${value.toLocaleString("uk-UA")} ${label} за кар'єру`);
+					milestones.push(
+						`${value.toLocaleString("uk-UA")} ${label} за кар'єру`,
+					);
 				}
 			}
 			cumulative[key] = after;
@@ -221,7 +231,8 @@ export const getCareerDetails = async (p: Player) => {
 			rpg: gp > 0 ? totals.trb / gp : 0,
 			apg: gp > 0 ? totals.ast / gp : 0,
 			playoffGp: playoffTotals.gp,
-			playoffPpg: playoffTotals.gp > 0 ? playoffTotals.pts / playoffTotals.gp : 0,
+			playoffPpg:
+				playoffTotals.gp > 0 ? playoffTotals.pts / playoffTotals.gp : 0,
 			ovr,
 			ovrChange,
 			awards,

@@ -512,6 +512,16 @@ const Dashboard = ({ leagues }: View<"dashboard">) => {
 							<br />
 							<span className="dashboard-top-link-small">» Custom</span>
 						</a>
+						{__SPORT === "basketball" ? (
+							<a
+								href="/new_league/career"
+								className="btn btn-success dashboard-top-link dashboard-top-link-new me-3 mb-3"
+							>
+								Нова кар'єра
+								<br />
+								<span className="dashboard-top-link-small">» Гравця</span>
+							</a>
+						) : null}
 						<a
 							href="/exhibition"
 							className="btn btn-secondary dashboard-top-link dashboard-top-link-new me-sm-3 mb-3"
@@ -530,6 +540,16 @@ const Dashboard = ({ leagues }: View<"dashboard">) => {
 							<br />
 							league
 						</a>
+						{__SPORT === "basketball" ? (
+							<a
+								href="/new_league/career"
+								className="btn btn-success dashboard-top-link dashboard-top-link-new me-3 mb-3"
+							>
+								Нова кар'єра
+								<br />
+								<span className="dashboard-top-link-small">» Гравця</span>
+							</a>
+						) : null}
 						<a
 							href="/exhibition"
 							className="btn btn-secondary dashboard-top-link dashboard-top-link-new me-sm-3 mb-3"

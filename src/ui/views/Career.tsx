@@ -118,9 +118,9 @@ const StartCareer = ({
 			<div className="col-lg-6 mb-4">
 				<h2>Створити нового гравця</h2>
 				<p>
-					Гравець з'явиться як проспект найближчого драфту. Його
-					прихований тип (баст, звичайний чи талант) стане відомим лише
-					після завершення кар'єри.
+					Гравець з'явиться як проспект найближчого драфту. Його прихований тип
+					(баст, звичайний чи талант) стане відомим лише після завершення
+					кар'єри.
 				</p>
 				<form
 					onSubmit={async (event) => {
@@ -335,8 +335,7 @@ const Career = (props: View<"career">) => {
 					) : null}
 					{p.draft.round > 0 ? (
 						<div className="mb-1">
-							Драфт {p.draft.year}: раунд {p.draft.round}, пік{" "}
-							{p.draft.pick}
+							Драфт {p.draft.year}: раунд {p.draft.round}, пік {p.draft.pick}
 						</div>
 					) : p.tid !== PLAYER.UNDRAFTED ? (
 						<div className="mb-1">Недрафтований</div>
@@ -352,9 +351,7 @@ const Career = (props: View<"career">) => {
 							Травма: {p.injury.type} (ще {p.injury.gamesRemaining} ігор)
 						</div>
 					) : null}
-					{latestRatings ? (
-						<SkillsBlock skills={latestRatings.skills} />
-					) : null}
+					{latestRatings ? <SkillsBlock skills={latestRatings.skills} /> : null}
 				</div>
 			</div>
 
