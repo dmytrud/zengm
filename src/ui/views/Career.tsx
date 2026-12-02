@@ -259,6 +259,7 @@ const Career = (props: View<"career">) => {
 
 	const {
 		awardCounts,
+		details,
 		contracts,
 		devTrait,
 		events,
@@ -418,6 +419,19 @@ const Career = (props: View<"career">) => {
 					<ul className="list-unstyled">
 						<li>Сезонів у лізі: {seasonsPlayed}</li>
 						<li>Піковий рейтинг: {peakOvr}</li>
+						{details.championships > 0 ? (
+							<li>
+								Чемпіонських титулів: <b>{details.championships}</b>
+							</li>
+						) : null}
+						{details.allStars > 0 ? (
+							<li>Матчів усіх зірок: {details.allStars}</li>
+						) : null}
+						<li>
+							Усього: {details.careerTotals.pts.toLocaleString("uk-UA")} оч.,{" "}
+							{details.careerTotals.trb.toLocaleString("uk-UA")} підб.,{" "}
+							{details.careerTotals.ast.toLocaleString("uk-UA")} пер.
+						</li>
 						{p.careerStats && (p.careerStats.gp ?? 0) > 0 ? (
 							<li>
 								Кар'єра: {p.careerStats.gp} ігор,{" "}
@@ -457,6 +471,121 @@ const Career = (props: View<"career">) => {
 					)}
 				</div>
 			</div>
+
+			{details.moodTraits.length > 0 || details.careerHighs.length > 0 ? (
+				<div className="row">
+					{details.moodTraits.length > 0 ? (
+						<div className="col-md-6 mb-3">
+							<h2>Характер</h2>
+							<ul className="list-unstyled">
+								{details.moodTraits.map((trait) => (
+									<li key={trait}>{trait}</li>
+								))}
+							</ul>
+						</div>
+					) : null}
+					{details.careerHighs.length > 0 ? (
+						<div className="col-md-6 mb-3">
+							<h2>Рекорди за гру</h2>
+							<ul className="list-unstyled">
+								{details.careerHighs.map((high) => (
+									<li key={high.label}>
+										{high.label}: <b>{high.value}</b>{" "}
+										<span className="text-body-secondary">
+											({high.season}
+											{high.playoffs ? ", плей-оф" : ""})
+										</span>
+									</li>
+								))}
+							</ul>
+						</div>
+					) : null}
+				</div>
+			) : null}
+
+			{details.seasonSummaries.length > 0 ? (
+				<>
+					<h2>Сезон за сезоном</h2>
+					<div className="mb-4">
+						{details.seasonSummaries
+							.slice()
+							.reverse()
+							.map((s) => (
+								<div
+									key={s.season}
+									className={`card mb-2 ${s.champion ? "border-warning" : ""}`}
+								>
+									<div className="card-body py-2">
+										<div className="d-flex flex-wrap justify-content-between gap-2">
+											<div>
+												<b>
+													{s.season} · {s.age} р. · {s.team}
+												</b>
+												{s.numTeams > 1 ? (
+													<span className="text-body-secondary">
+														{" "}
+														(+{s.numTeams - 1} інш. команда)
+													</span>
+												) : null}
+											</div>
+											<div className="text-body-secondary">{s.role}</div>
+										</div>
+										<div className="fw-bold mb-1">{s.headline}</div>
+										<div>
+											{s.gp} ігор ({s.gs} у старті), {s.mpg.toFixed(1)} хв ·{" "}
+											{s.ppg.toFixed(1)} оч, {s.rpg.toFixed(1)} підб,{" "}
+											{s.apg.toFixed(1)} пер
+											{s.ovr !== undefined ? (
+												<>
+													{" "}
+													· OVR {s.ovr}
+													{s.ovrChange !== undefined && s.ovrChange !== 0 ? (
+														<span
+															className={
+																s.ovrChange > 0
+																	? "text-success ms-1"
+																	: "text-danger ms-1"
+															}
+														>
+															({s.ovrChange > 0 ? "+" : ""}
+															{s.ovrChange})
+														</span>
+													) : null}
+												</>
+											) : null}
+										</div>
+										<div>
+											Команда:{" "}
+											{s.won !== undefined ? `${s.won}-${s.lost}` : "?"}
+											{s.playoffText ? ` · ${s.playoffText}` : ""}
+											{s.playoffGp > 0
+												? ` · плей-оф: ${s.playoffGp} ігор, ${s.playoffPpg.toFixed(1)} оч`
+												: ""}
+										</div>
+										{s.awards.length > 0 ? (
+											<div className="text-success">
+												Нагороди: {s.awards.join(", ")}
+											</div>
+										) : null}
+										{s.milestones.length > 0 ? (
+											<div className="text-primary">
+												Віхи: {s.milestones.join(", ")}
+											</div>
+										) : null}
+										{s.injuries.length > 0 ? (
+											<div className="text-danger">
+												Травми (пропущено {s.gamesInjured} ігор):{" "}
+												{s.injuries
+													.map((injury) => `${injury.type} (${injury.games})`)
+													.join(", ")}
+											</div>
+										) : null}
+									</div>
+								</div>
+							))}
+					</div>
+				</>
+			) : null}
 
 			<h2>Розвиток рейтингів</h2>
 			<div className="table-responsive mb-4">

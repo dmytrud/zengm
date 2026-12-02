@@ -738,6 +738,8 @@ const NewLeague = (props: View<"newLeague">) => {
 		String(new Date().getFullYear()),
 	);
 	const [currentScreen, setCurrentScreen] = useState<Screen>("default");
+	// Career mode - AI controls all teams, and after creating the league the user goes to the career page
+	const [careerMode, setCareerMode] = useState(false);
 
 	// The main screen stays mounted (but hidden) while another screen is open, so nothing on it gets reset. It is only hidden after it finishes sliding out, hence this tracking which screen it was hidden for.
 	const [mainScreenHiddenFor, setMainScreenHiddenFor] = useState<
@@ -895,10 +897,14 @@ const NewLeague = (props: View<"newLeague">) => {
 		});
 
 		// If no settingsOverride, then use difficulty from state, since user may have selected a new value
-		const settings = settingsOverride ?? {
+		const settingsBase = settingsOverride ?? {
 			...effectiveSettings,
 			difficulty: state.difficulty,
 		};
+		const careerModeActive = careerMode && !importing;
+		const settings = careerModeActive
+			? { ...settingsBase, spectator: true }
+			: settingsBase;
 
 		const actualShuffleRosters = state.keptKeys.includes("players")
 			? settings.randomization === "shuffle"
@@ -986,7 +992,10 @@ const NewLeague = (props: View<"newLeague">) => {
 				analyticsEventLocal("new_league");
 			}
 
-			realtimeUpdate([], `/l/${lid}`);
+			realtimeUpdate(
+				[],
+				careerModeActive ? `/l/${lid}/career` : `/l/${lid}`,
+			);
 		} catch (error) {
 			dispatch({
 				type: "error",
@@ -1606,6 +1615,33 @@ const NewLeague = (props: View<"newLeague">) => {
 									</div>
 								) : null}
 							</div>
+
+							{__SPORT === "basketball" && !importing ? (
+								<div className="mb-3">
+									<div className="form-check">
+										<input
+											className="form-check-input"
+											type="checkbox"
+											id="new-league-career-mode"
+											checked={careerMode}
+											onChange={() => {
+												setCareerMode((value) => !value);
+											}}
+										/>
+										<label
+											className="form-check-label"
+											htmlFor="new-league-career-mode"
+										>
+											<b>Режим кар'єри гравця</b>
+										</label>
+									</div>
+									<span className="text-body-secondary">
+										Ви не керуєте командою: AI керує всіма командами, а ви
+										створюєте гравця і стежите за його кар'єрою від драфту до
+										пенсії.
+									</span>
+								</div>
+							) : null}
 
 							<div className="mb-3">
 								<label className="form-label" htmlFor="new-league-difficulty">

@@ -5,6 +5,7 @@ import { idb } from "../db/index.ts";
 import { defineView } from "../util/defineView.ts";
 import { formatEventText } from "../util/formatEventText.ts";
 import { g, helpers } from "../util/index.ts";
+import { getCareerDetails } from "./careerDetails.ts";
 
 const STATS = [
 	"gp",
@@ -214,6 +215,8 @@ export default defineView({
 
 		const t = pRaw.tid >= 0 ? g.get("teamInfoCache")[pRaw.tid] : undefined;
 
+		const details = await getCareerDetails(pRaw);
+
 		return {
 			basketball,
 			candidates: [],
@@ -225,6 +228,7 @@ export default defineView({
 			},
 			awardCounts,
 			contracts,
+			details,
 			events,
 			peakOvr,
 			retired,
