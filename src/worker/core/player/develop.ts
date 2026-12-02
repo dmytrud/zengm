@@ -15,7 +15,9 @@ import { g, helpers } from "../../util/index.ts";
 import type {
 	MinimalPlayerRatings,
 	NonEmptyArray,
+	PlayerDev,
 } from "../../../common/types.ts";
+import { ensureDev, getCeiling } from "./devTrait.ts";
 import genWeight from "./genWeight.ts";
 import potEstimator from "./potEstimator.ts";
 import { TOO_MANY_TEAMS_TOO_SLOW } from "../season/getInitialNumGamesConfDivSettings.ts";
@@ -137,6 +139,7 @@ const develop = async (
 			pot: number;
 			skills: string[];
 		};
+		dev?: PlayerDev;
 		pos?: string;
 		ratings: NonEmptyArray<MinimalPlayerRatings>;
 		tid: number;
@@ -151,6 +154,8 @@ const develop = async (
 	const ratings = last(p.ratings);
 	let age = ratings.season - p.born.year;
 
+	const dev = __SPORT === "basketball" ? ensureDev(p) : undefined;
+
 	for (let i = 0; i < years; i++) {
 		// (CONFUSING!) Don't increment age for existing players developing one season (i.e. newPhasePreseason) because the season is already incremented before this function is called. But in other scenarios (new league and draft picks), the season is not changing, so age should be incremented every iteration of this loop.
 		if (newPlayer || years > 1) {
@@ -158,7 +163,15 @@ const develop = async (
 		}
 
 		if (!ratings.locked) {
-			await developSeason(ratings, age, p.srID, coachingLevel, false);
+			const ceiling = dev ? getCeiling(dev, ratings.pot) : undefined;
+			await developSeason(
+				ratings,
+				age,
+				p.srID,
+				coachingLevel,
+				false,
+				ceiling,
+			);
 		}
 	}
 
@@ -168,7 +181,10 @@ const develop = async (
 		if (__SPORT === "basketball") {
 			ratings.ovr = ovr(ratings);
 
-			if (!skipPot) {
+			if (dev?.pot !== undefined) {
+				// Potential is fixed at the draft and never changes
+				ratings.pot = dev.pot;
+			} else if (!skipPot) {
 				ratings.pot = await monteCarloPot({ ratings, age, srID: p.srID });
 			}
 

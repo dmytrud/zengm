@@ -18,6 +18,7 @@ import {
 	loadAbbrevs,
 } from "./format.ts";
 import fuzzRating from "./fuzzRating.ts";
+import { ensureDev, genDev, getDisplayPot } from "./devTrait.ts";
 import fuzzOvrs from "./fuzzOvrs.ts";
 import genContract from "./genContract.ts";
 import genFuzz from "./genFuzz.ts";
@@ -69,6 +70,9 @@ export default {
 	format,
 	formatAll,
 	fuzzRating,
+	ensureDev,
+	genDev,
+	getDisplayPot,
 	fuzzOvrs,
 	genContract,
 	genFuzz,

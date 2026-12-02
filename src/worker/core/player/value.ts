@@ -1,4 +1,5 @@
 import fuzzRating from "./fuzzRating.ts";
+import { getDisplayPot } from "./devTrait.ts";
 import { g } from "../../util/index.ts";
 import type { PlayerWithoutKey } from "../../../common/types.ts";
 import valueCombineOvrPot from "./valueCombineOvrPot.ts";
@@ -48,7 +49,7 @@ const value = (
 	// Fuzz?
 	if (options.fuzz) {
 		ovr = fuzzRating(ratings.ovr, ratings.fuzz);
-		pot = fuzzRating(ratings.pot, ratings.fuzz);
+		pot = fuzzRating(getDisplayPot(p, ratings.pot), ratings.fuzz);
 	} else {
 		ovr = ratings.ovr;
 		pot = ratings.pot;

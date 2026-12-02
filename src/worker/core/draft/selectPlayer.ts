@@ -68,6 +68,11 @@ export const selectPlayer = async (dp: DraftPick, pid: number) => {
 		};
 		local.fantasyDraftResults.push(fakeP);
 	} else {
+		if (__SPORT === "basketball") {
+			// Potential is revealed and fixed at the draft
+			player.ensureDev(p);
+		}
+
 		p.draft = {
 			round: dp.round,
 			pick: dp.pick,

@@ -6,6 +6,7 @@ import type {
 } from "../../../common/types.basketball.ts";
 import { coachingEffect } from "../../../common/budgetLevels.ts";
 import { uniform, realGauss } from "../../../common/random.ts";
+import ovr from "./ovr.basketball.ts";
 
 type RatingFormula = {
 	ageModifier: (age: number) => number;
@@ -171,6 +172,43 @@ const ratingsFormulas: Record<Exclude<RatingKey, "hgt">, RatingFormula> = {
 // Cached for performance, since developSeason is called a lot in monteCarloPot
 const ratingsFormulasEntries = helpers.entries(ratingsFormulas);
 
+// Development pulled towards the player's hidden ceiling. Young players mostly grow (with randomness), and growth slows down as they approach their ceiling.
+const calcBaseChangeCeiling = (
+	age: number,
+	coachingLevel: number,
+	currentOvr: number,
+	ceiling: number,
+): number => {
+	const gap = ceiling - currentOvr;
+
+	let val: number;
+	if (gap > 0) {
+		let k;
+		if (age <= 21) {
+			k = 0.3;
+		} else if (age <= 24) {
+			k = 0.22;
+		} else {
+			k = 0.12;
+		}
+		val = Math.min(gap * k, 12);
+	} else {
+		// Already above ceiling - slight regression
+		val = gap * 0.1;
+	}
+
+	// Noise - sometimes a big jump, sometimes a lost season
+	if (age <= 23) {
+		val += helpers.bound(realGauss(0, 3), -5, 8);
+	} else {
+		val += helpers.bound(realGauss(0, 2), -3, 4);
+	}
+
+	val *= 1 + (val > 0 ? 1 : -1) * coachingEffect(coachingLevel);
+
+	return val;
+};
+
 const calcBaseChange = (age: number, coachingLevel: number): number => {
 	let val: number;
 
@@ -212,6 +250,7 @@ const developSeason = (
 	ratings: PlayerRatings,
 	age: number,
 	coachingLevel: number,
+	ceiling?: number,
 ) => {
 	// In young players, height can sometimes increase
 	if (age <= 21) {
@@ -226,7 +265,11 @@ const developSeason = (
 		}
 	}
 
-	const baseChange = calcBaseChange(age, coachingLevel);
+	// Players 27 and younger develop towards their ceiling, older players decline like normal
+	const baseChange =
+		ceiling !== undefined && age <= 27
+			? calcBaseChangeCeiling(age, coachingLevel, ovr(ratings), ceiling)
+			: calcBaseChange(age, coachingLevel);
 
 	for (const [key, formula] of ratingsFormulasEntries) {
 		const ageModifier = formula.ageModifier(age);

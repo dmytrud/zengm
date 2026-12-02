@@ -1269,6 +1269,8 @@ export type PlayerWithoutKey<PlayerRatings = MinimalPlayerRatings> = {
 		text: string;
 		tid?: number;
 	}[];
+	// Hidden development profile (basketball). See core/player/devTrait.ts
+	dev?: PlayerDev;
 	diedYear?: number;
 	draft: {
 		round: number;
@@ -1374,6 +1376,22 @@ export type PlayerWithoutKey<PlayerRatings = MinimalPlayerRatings> = {
 
 	// Only for baseball pitchers
 	pFatigue?: number;
+};
+
+export type PlayerDevTrait = "bust" | "normal" | "talent";
+
+export type PlayerDev = {
+	// Hidden from the user. Busts fall short of their potential, talents exceed it
+	trait: PlayerDevTrait;
+
+	// How far above/below pot the player's real ceiling is
+	offset: number;
+
+	// Scouting error applied to the displayed pot of draft prospects
+	potFuzz: number;
+
+	// Potential fixed at the draft (or when the player first enters the league). Never changes after that
+	pot?: number;
 };
 
 export type Player<PlayerRatings = MinimalPlayerRatings> = {
