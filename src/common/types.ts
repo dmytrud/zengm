@@ -772,8 +772,12 @@ export type GameAttributesLeague = {
 	tradeProposalsSeed: number;
 	tragicDeathRate: number;
 	tragicDeaths?: TragicDeaths;
-	// Career mode - the player whose career is being followed
+	// Career mode - the player whose career is currently shown
 	careerPid?: number;
+	// Career mode - all players followed in this league, active and finished
+	careerPids?: number[];
+	// Career mode - event types that pause the simulation when they involve a career player
+	careerPauseTypes?: string[];
 	userTid: number;
 	userTids: number[];
 	weightFactor: number;
@@ -1273,6 +1277,8 @@ export type PlayerWithoutKey<PlayerRatings = MinimalPlayerRatings> = {
 	}[];
 	// Hidden development profile (basketball). See core/player/devTrait.ts
 	dev?: PlayerDev;
+	// Career mode decisions for this player
+	career?: PlayerCareerSettings;
 	diedYear?: number;
 	draft: {
 		round: number;
@@ -1380,6 +1386,28 @@ export type PlayerWithoutKey<PlayerRatings = MinimalPlayerRatings> = {
 	pFatigue?: number;
 };
 
+export type CareerTrainingFocus =
+	| "balanced"
+	| "shooting"
+	| "inside"
+	| "playmaking"
+	| "defense"
+	| "athleticism";
+
+export type PlayerCareerSettings = {
+	focus?: CareerTrainingFocus;
+	// Keep playing instead of retiring, as long as he is still good enough
+	noRetire?: boolean;
+	// Dynasty - 1 for the first player, 2 for his son, etc
+	generation?: number;
+	// Random things that happened during development, shown on the career page
+	history?: {
+		season: number;
+		text: string;
+		good: boolean;
+	}[];
+};
+
 export type PlayerDevTrait = "bust" | "normal" | "talent";
 
 export type PlayerDev = {
@@ -1394,6 +1422,9 @@ export type PlayerDev = {
 
 	// Potential fixed at the draft (or when the player first enters the league). Never changes after that
 	pot?: number;
+
+	// Multiplier for the chance of getting injured. undefined means 1 (players from before this existed)
+	injuryProne?: number;
 };
 
 export type Player<PlayerRatings = MinimalPlayerRatings> = {
@@ -1978,7 +2009,14 @@ export type Local = {
 		season: number;
 
 		// Career mode - also stop when this player retires
-		stopOnRetirePid?: number;
+		stopOnRetirePids?: number[];
+
+		// Career mode - pause when one of these events happens to one of these players
+		careerPause?: {
+			pids: number[];
+			types: string[];
+			onPause: () => void;
+		};
 
 		// Time in milliseconds of the start of auto play
 		start: number;

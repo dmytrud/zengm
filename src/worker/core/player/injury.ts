@@ -2,7 +2,7 @@ import { g, helpers } from "../../util/index.ts";
 import type { InjuriesSetting, PlayerInjury } from "../../../common/types.ts";
 import { healthEffect } from "../../../common/budgetLevels.ts";
 import { defaultInjuries } from "../../util/defaultInjuries.ts";
-import { uniform } from "../../../common/random.ts";
+import { realGauss, uniform } from "../../../common/random.ts";
 
 let prevInjuries: InjuriesSetting | undefined;
 
@@ -26,8 +26,14 @@ const injury = (healthLevel: number): PlayerInjury => {
 
 	const rand = uniform(0, cumSums.at(-1)!);
 	const i = cumSums.findIndex((cs) => cs >= rand);
+	// Lots of randomness in how long an injury lasts. Usually close to the typical length, sometimes a quick recovery, sometimes complications make it much longer.
+	let durationFactor = helpers.bound(Math.exp(realGauss(0, 0.55)), 0.15, 3);
+	if (Math.random() < 0.05) {
+		// Complications
+		durationFactor *= uniform(1.5, 2.5);
+	}
 	const gamesRemaining = Math.round(
-		(1 + healthEffect(healthLevel)) * uniform(0.25, 1.75) * injuries[i]!.games,
+		(1 + healthEffect(healthLevel)) * durationFactor * injuries[i]!.games,
 	);
 
 	return {

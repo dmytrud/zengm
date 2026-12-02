@@ -20,6 +20,27 @@ const genOffset = (trait: PlayerDevTrait) => {
 	return uniform(-6, 0);
 };
 
+export const genDevWithTrait = (trait: PlayerDevTrait): PlayerDev => {
+	return {
+		trait,
+		offset: genOffset(trait),
+		potFuzz: helpers.bound(gauss(0, 5), -10, 10),
+		injuryProne: genInjuryProne(),
+	};
+};
+
+// Most players are close to average, a few are "iron men" and a few are always hurt
+const genInjuryProne = () => {
+	const r = Math.random();
+	if (r < 0.1) {
+		return uniform(0.4, 0.7);
+	}
+	if (r > 0.88) {
+		return uniform(1.5, 2.2);
+	}
+	return uniform(0.85, 1.15);
+};
+
 export const genDev = (): PlayerDev => {
 	const rand = Math.random();
 	let cumsum = 0;
@@ -32,11 +53,7 @@ export const genDev = (): PlayerDev => {
 		}
 	}
 
-	return {
-		trait,
-		offset: genOffset(trait),
-		potFuzz: helpers.bound(gauss(0, 5), -10, 10),
-	};
+	return genDevWithTrait(trait);
 };
 
 // Make sure the player has a dev profile, and fix pot once he is no longer a draft prospect. Returns the dev profile.
@@ -47,6 +64,10 @@ export const ensureDev = (p: {
 }): PlayerDev => {
 	if (!p.dev) {
 		p.dev = genDev();
+	}
+
+	if (p.dev.injuryProne === undefined) {
+		p.dev.injuryProne = genInjuryProne();
 	}
 
 	if (p.dev.pot === undefined && p.tid !== PLAYER.UNDRAFTED) {

@@ -123,6 +123,11 @@ const shouldRetire = async (p: Player): Promise<boolean> => {
 
 	const { ovr, pos } = last(p.ratings);
 
+	// Career mode - the user decided this player keeps playing, as long as he is not too old or too bad
+	if (p.career?.noRetire && age < 40 && ovr >= 40) {
+		return false;
+	}
+
 	// Originally this used pot, but pot is about 1.1*value, and value is consistent in leagues with different ratings distributions
 	const pot = 1.1 * p.value;
 

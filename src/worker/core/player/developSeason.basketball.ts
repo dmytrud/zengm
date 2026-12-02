@@ -246,6 +246,39 @@ const calcBaseChange = (age: number, coachingLevel: number): number => {
 	return val;
 };
 
+export type DevSeasonType =
+	| "normal"
+	| "stagnation"
+	| "breakout"
+	| "setback"
+	| "ageless"
+	| "sharpDecline";
+
+// Some seasons are very different from what's expected, in either direction
+const rollSeasonType = (age: number): DevSeasonType => {
+	const r = Math.random();
+	if (age <= 27) {
+		if (r < 0.12) {
+			return "stagnation";
+		}
+		if (r < 0.19) {
+			return "breakout";
+		}
+		if (r < 0.27) {
+			return "setback";
+		}
+		return "normal";
+	}
+
+	if (r < 0.12) {
+		return "ageless";
+	}
+	if (r < 0.22) {
+		return "sharpDecline";
+	}
+	return "normal";
+};
+
 const developSeason = (
 	ratings: PlayerRatings,
 	age: number,
@@ -266,13 +299,34 @@ const developSeason = (
 	}
 
 	// Players 27 and younger develop towards their ceiling, older players decline like normal
-	const baseChange =
+	let baseChange =
 		ceiling !== undefined && age <= 27
 			? calcBaseChangeCeiling(age, coachingLevel, ovr(ratings), ceiling)
 			: calcBaseChange(age, coachingLevel);
 
+	// Random type of season, only for real development (not pot estimation)
+	let seasonType: DevSeasonType = "normal";
+	let ageModScale = 1;
+	if (ceiling !== undefined) {
+		seasonType = rollSeasonType(age);
+		if (seasonType === "stagnation") {
+			baseChange = 0.1 * baseChange + realGauss(0, 0.5);
+			ageModScale = 0.2;
+		} else if (seasonType === "breakout") {
+			baseChange += uniform(3, 8);
+		} else if (seasonType === "setback") {
+			baseChange -= uniform(2, 5);
+			ageModScale = 0.5;
+		} else if (seasonType === "ageless") {
+			baseChange = Math.max(baseChange, 0) * 0.3;
+			ageModScale = 0;
+		} else if (seasonType === "sharpDecline") {
+			baseChange -= uniform(2, 5);
+		}
+	}
+
 	for (const [key, formula] of ratingsFormulasEntries) {
-		const ageModifier = formula.ageModifier(age);
+		const ageModifier = formula.ageModifier(age) * ageModScale;
 		const changeLimits = formula.changeLimits(age);
 
 		ratings[key] = limitRating(
@@ -284,6 +338,8 @@ const developSeason = (
 				),
 		);
 	}
+
+	return seasonType;
 };
 
 export default developSeason;

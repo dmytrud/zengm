@@ -1,5 +1,6 @@
 import { idb } from "../db/index.ts";
 import g from "./g.ts";
+import local from "./local.ts";
 import { toUIWithoutWaiting } from "./toUI.ts";
 import type {
 	Conditions,
@@ -37,6 +38,17 @@ const logEvent = async <SaveToDb extends boolean = true>(
 		}
 
 		result = await idb.cache.events.add({ ...event, season: g.get("season") });
+	}
+
+	// Career mode auto pause
+	const careerPause = local.autoPlayUntil?.careerPause;
+	if (
+		careerPause &&
+		event.type !== undefined &&
+		careerPause.types.includes(event.type) &&
+		event.pids?.some((pid) => careerPause.pids.includes(pid))
+	) {
+		careerPause.onPause();
 	}
 
 	if (showNotification && event.text) {

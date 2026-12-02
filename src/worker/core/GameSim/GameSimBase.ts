@@ -57,11 +57,9 @@ class GameSimBase {
 	) {
 		for (const t of teams) {
 			for (const p of t.player) {
-				p.injuryRate = getInjuryRate(
-					baseRate,
-					p.age,
-					p.injury.gamesRemaining > 0,
-				);
+				p.injuryRate =
+					getInjuryRate(baseRate, p.age, p.injury.gamesRemaining > 0) *
+					((p as { injuryProne?: number }).injuryProne ?? 1);
 			}
 		}
 	}

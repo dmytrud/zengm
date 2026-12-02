@@ -283,6 +283,7 @@ export const getCareerDetails = async (p: Player) => {
 			})),
 			gamesInjured,
 			milestones,
+			notes: (p.career?.history ?? []).filter((note) => note.season === season),
 			headline: headlines.join(" · "),
 		});
 	}

@@ -16,7 +16,9 @@ import {
 import { generateFace } from "../../util/face.ts";
 import { randInt, choice } from "../../../common/random.ts";
 
-const parseLastName = (lastName: string): [string, number | undefined] => {
+export const parseLastName = (
+	lastName: string,
+): [string, number | undefined] => {
 	const parts = lastName.split(" ");
 
 	if (parts.length === 1) {
@@ -42,7 +44,7 @@ const parseLastName = (lastName: string): [string, number | undefined] => {
 	return [lastName, undefined];
 };
 
-const getSuffix = (suffixNumber: number): string => {
+export const getSuffix = (suffixNumber: number): string => {
 	if (suffixNumber <= 2) {
 		return "Jr.";
 	}
@@ -50,11 +52,11 @@ const getSuffix = (suffixNumber: number): string => {
 	return toRoman(suffixNumber);
 };
 
-const hasRelative = (p: Player, type: RelativeType) => {
+export const hasRelative = (p: Player, type: RelativeType) => {
 	return p.relatives.some((relative) => relative.type === type);
 };
 
-const getRelatives = async (
+export const getRelatives = async (
 	p: Player,
 	type: RelativeType,
 ): Promise<Player[]> => {
@@ -66,7 +68,7 @@ const getRelatives = async (
 	return players.filter((p2) => !!p2);
 };
 
-const addRelative = (p: Player, relative: Relative) => {
+export const addRelative = (p: Player, relative: Relative) => {
 	// Don't add duplicate
 	if (
 		p.relatives.some(

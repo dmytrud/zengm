@@ -69,7 +69,7 @@ export const developSeasonSync = (
 	realPlayerDeterminismInfo: RealPlayerDeterminismInfo | undefined,
 	ceiling?: number,
 ) => {
-	bySport({
+	const seasonType = bySport<unknown>({
 		baseball: developSeasonBaseball(ratings as any, age, coachingLevel),
 		basketball: developSeasonBasketball(
 			ratings as any,
@@ -82,7 +82,7 @@ export const developSeasonSync = (
 	});
 
 	if (!realPlayerDeterminismInfo || !groupedRatings) {
-		return;
+		return seasonType as string | undefined;
 	}
 
 	const { bornYear, realPlayerDeterminism, srID } = realPlayerDeterminismInfo;
@@ -99,6 +99,8 @@ export const developSeasonSync = (
 			);
 		}
 	}
+
+	return seasonType as string | undefined;
 };
 
 export const developSeason = async (
@@ -113,7 +115,7 @@ export const developSeason = async (
 		srID,
 		forPot,
 	);
-	developSeasonSync(
+	return developSeasonSync(
 		ratings,
 		age,
 		coachingLevel,

@@ -3,7 +3,7 @@ import useTitleBar from "../hooks/useTitleBar.tsx";
 import { helpers } from "../util/helpers.ts";
 import { toWorker } from "../util/toWorker.ts";
 import { confirm } from "../util/confirm.tsx";
-import type { View } from "../../common/types.ts";
+import type { MoodTrait, View } from "../../common/types.ts";
 import { ActionButton } from "../components/ActionButton.tsx";
 import { PlayerPicture } from "../components/PlayerPicture.tsx";
 import { SafeHtml } from "../components/SafeHtml.tsx";
@@ -101,8 +101,10 @@ const formatStat = (stat: string, value: any) => {
 
 const StartCareer = ({
 	candidates,
+	onDone,
 }: {
 	candidates: View<"career">["candidates"];
+	onDone?: () => void;
 }) => {
 	const [firstName, setFirstName] = useState("");
 	const [lastName, setLastName] = useState("");
@@ -133,6 +135,7 @@ const StartCareer = ({
 								pos,
 								talent,
 							});
+							onDone?.();
 						} finally {
 							setCreating(false);
 						}
@@ -218,6 +221,7 @@ const StartCareer = ({
 							event.preventDefault();
 							if (followPid !== undefined) {
 								await toWorker("career", "followPlayer", followPid);
+								onDone?.();
 							}
 						}}
 					>
@@ -244,32 +248,499 @@ const StartCareer = ({
 	);
 };
 
+type FullView = Extract<View<"career">, { details: unknown }>;
+
+const RELATIVE_TEXT: Record<string, string> = {
+	father: "батько",
+	son: "син",
+	brother: "брат",
+};
+
+const injuryProneText = (injuryProne: number) => {
+	if (injuryProne < 0.8) {
+		return "Схильність до травм: «залізна людина» – травмувався рідше за інших";
+	}
+	if (injuryProne > 1.3) {
+		return "Схильність до травм: висока – тіло часто підводило";
+	}
+	return "Схильність до травм: звичайна";
+};
+
+const FOCUS_OPTIONS: [string, string][] = [
+	["balanced", "Збалансовано"],
+	["shooting", "Кидок (2О, 3О, ШК)"],
+	["inside", "Гра під кільцем (під кільцем, данки, підбирання, сила)"],
+	["playmaking", "Розіграш (дриблінг, передачі, IQ в атаці)"],
+	["defense", "Захист (IQ в захисті, підбирання, стрибок)"],
+	["athleticism", "Атлетизм (швидкість, стрибок, витривалість, сила)"],
+];
+
+const PRIORITY_OPTIONS: [MoodTrait, string][] = [
+	["$", "Гроші"],
+	["W", "Перемоги"],
+	["F", "Слава та ігровий час"],
+	["L", "Лояльність до команди"],
+];
+
+const PAUSE_OPTIONS: [string, string][] = [
+	["trade", "Обмін"],
+	["freeAgent", "Підписання контракту"],
+	["reSigned", "Продовження контракту"],
+	["release", "Відрахування з команди"],
+	["award", "Нагорода"],
+	["injured", "Травма"],
+	["draft", "Драфт"],
+	["retired", "Пенсія"],
+];
+
+const CareerPlayersBar = ({
+	careerPlayers,
+	onCreate,
+	selectedPid,
+	showCreate,
+}: {
+	careerPlayers: View<"career">["careerPlayers"];
+	onCreate: () => void;
+	selectedPid: number | undefined;
+	showCreate: boolean;
+}) => {
+	if (careerPlayers.length === 0) {
+		return null;
+	}
+
+	return (
+		<div className="mb-3">
+			<div className="d-flex flex-wrap gap-2 align-items-center">
+				{careerPlayers.map((cp) => (
+					<button
+						key={cp.pid}
+						className={`btn btn-sm ${
+							cp.pid === selectedPid && !showCreate
+								? "btn-primary"
+								: cp.retired
+									? "btn-outline-secondary"
+									: "btn-outline-primary"
+						}`}
+						onClick={async () => {
+							await toWorker("career", "selectPlayer", cp.pid);
+							if (showCreate) {
+								onCreate();
+							}
+						}}
+						title={`Піковий рейтинг ${cp.peakOvr}`}
+					>
+						{cp.generation > 1 ? `${cp.generation}. ` : ""}
+						{cp.name} · {cp.pos} · {cp.retired ? cp.peakOvr : cp.ovr} ·{" "}
+						{cp.status}
+						{cp.hof ? " · HoF" : ""}
+					</button>
+				))}
+				<button
+					className={`btn btn-sm ${showCreate ? "btn-success" : "btn-outline-success"}`}
+					onClick={onCreate}
+				>
+					+ Новий гравець
+				</button>
+			</div>
+		</div>
+	);
+};
+
+const SimControls = ({
+	gameOver,
+	onlyAll,
+	pauseTypes,
+}: {
+	gameOver: boolean;
+	onlyAll?: boolean;
+	pauseTypes: string[];
+}) => {
+	const [simming, setSimming] = useState(false);
+	const [numSeasons, setNumSeasons] = useState("3");
+	const [showPause, setShowPause] = useState(false);
+
+	const sim = async (type: string, extra?: { numSeasons: number }) => {
+		setSimming(true);
+		try {
+			await toWorker("career", "sim", { type: type as any, ...extra });
+		} finally {
+			setSimming(false);
+		}
+	};
+
+	const buttonClass = "btn btn-sm btn-outline-primary";
+
+	if (onlyAll) {
+		return (
+			<button
+				className="btn btn-secondary"
+				disabled={gameOver || simming}
+				onClick={() => sim("allCareers")}
+			>
+				Симулювати, поки всі ваші гравці не завершать кар'єру
+			</button>
+		);
+	}
+
+	return (
+		<div className="card mb-3">
+			<div className="card-body py-2">
+				<div className="fw-bold mb-2">Симуляція</div>
+				<div className="d-flex flex-wrap gap-2 mb-2">
+					<button
+						className={buttonClass}
+						disabled={gameOver || simming}
+						onClick={() => sim("week")}
+					>
+						Тиждень
+					</button>
+					<button
+						className={buttonClass}
+						disabled={gameOver || simming}
+						onClick={() => sim("untilPlayoffs")}
+					>
+						До плей-оф
+					</button>
+					<button
+						className={buttonClass}
+						disabled={gameOver || simming}
+						onClick={() => sim("untilDraft")}
+					>
+						До драфту
+					</button>
+					<button
+						className={buttonClass}
+						disabled={gameOver || simming}
+						onClick={() => sim("untilFreeAgency")}
+					>
+						До вільних агентів
+					</button>
+					<ActionButton
+						onClick={() => sim("season")}
+						processing={simming}
+						disabled={gameOver}
+					>
+						Сезон
+					</ActionButton>
+					<div className="input-group input-group-sm" style={{ width: 170 }}>
+						<input
+							type="number"
+							className="form-control"
+							min={1}
+							max={50}
+							value={numSeasons}
+							onChange={(e) => setNumSeasons(e.target.value)}
+						/>
+						<button
+							className="btn btn-outline-primary"
+							disabled={gameOver || simming}
+							onClick={() =>
+								sim("seasons", { numSeasons: Number(numSeasons) || 1 })
+							}
+						>
+							сезонів
+						</button>
+					</div>
+					<button
+						className="btn btn-sm btn-secondary"
+						disabled={gameOver || simming}
+						onClick={() => sim("career")}
+					>
+						Вся кар'єра
+					</button>
+					<button
+						className="btn btn-sm btn-secondary"
+						disabled={gameOver || simming}
+						onClick={() => sim("allCareers")}
+					>
+						Усі кар'єри
+					</button>
+				</div>
+				<button
+					className="btn btn-link btn-sm p-0"
+					onClick={() => setShowPause((value) => !value)}
+				>
+					Автопауза:{" "}
+					{pauseTypes.length > 0 ? `${pauseTypes.length} подій` : "вимкнена"}{" "}
+					{showPause ? "▲" : "▼"}
+				</button>
+				{showPause ? (
+					<div className="mt-2">
+						<div className="text-body-secondary mb-1">
+							Симуляція зупиниться, коли з будь-яким вашим гравцем станеться:
+						</div>
+						<div className="d-flex flex-wrap gap-3">
+							{PAUSE_OPTIONS.map(([type, text]) => (
+								<div className="form-check" key={type}>
+									<input
+										className="form-check-input"
+										type="checkbox"
+										id={`career-pause-${type}`}
+										checked={pauseTypes.includes(type)}
+										onChange={async () => {
+											const newTypes = pauseTypes.includes(type)
+												? pauseTypes.filter((t) => t !== type)
+												: [...pauseTypes, type];
+											await toWorker("career", "setPauseTypes", newTypes);
+										}}
+									/>
+									<label
+										className="form-check-label"
+										htmlFor={`career-pause-${type}`}
+									>
+										{text}
+									</label>
+								</div>
+							))}
+						</div>
+					</div>
+				) : null}
+			</div>
+		</div>
+	);
+};
+
+const ManagementPanel = ({
+	canRequestTrade,
+	pid,
+	settings,
+	tid,
+}: {
+	canRequestTrade: boolean;
+	pid: number;
+	settings: FullView["settings"];
+	tid: number;
+}) => {
+	const [trading, setTrading] = useState(false);
+
+	return (
+		<div className="card mb-4">
+			<div className="card-body py-2">
+				<div className="fw-bold mb-2">Рішення гравця</div>
+				<div className="row g-3">
+					<div className="col-md-6">
+						<label className="form-label mb-1" htmlFor="career-focus">
+							Фокус тренувань у міжсезоння
+						</label>
+						<select
+							id="career-focus"
+							className="form-select form-select-sm"
+							value={settings.focus}
+							onChange={async (e) => {
+								await toWorker("career", "setFocus", {
+									pid,
+									focus: e.target.value as any,
+								});
+							}}
+						>
+							{FOCUS_OPTIONS.map(([value, text]) => (
+								<option key={value} value={value}>
+									{text}
+								</option>
+							))}
+						</select>
+						<div className="form-text">
+							Обрані навички ростуть швидше, інші трохи повільніше.
+						</div>
+					</div>
+					<div className="col-md-6">
+						<div className="mb-1">Пріоритети на переговорах (до 2)</div>
+						<div className="d-flex flex-wrap gap-3">
+							{PRIORITY_OPTIONS.map(([trait, text]) => {
+								const checked = settings.moodTraits.includes(trait);
+								return (
+									<div className="form-check" key={trait}>
+										<input
+											className="form-check-input"
+											type="checkbox"
+											id={`career-trait-${trait}`}
+											checked={checked}
+											disabled={!checked && settings.moodTraits.length >= 2}
+											onChange={async () => {
+												const traits = checked
+													? settings.moodTraits.filter((t) => t !== trait)
+													: [...settings.moodTraits, trait];
+												await toWorker("career", "setPriorities", {
+													pid,
+													traits,
+												});
+											}}
+										/>
+										<label
+											className="form-check-label"
+											htmlFor={`career-trait-${trait}`}
+										>
+											{text}
+										</label>
+									</div>
+								);
+							})}
+						</div>
+						<div className="form-text">
+							Впливає на те, з якою командою гравець підпише контракт.
+						</div>
+					</div>
+				</div>
+				<div className="d-flex flex-wrap gap-3 align-items-center mt-3">
+					<div className="form-check">
+						<input
+							className="form-check-input"
+							type="checkbox"
+							id="career-no-retire"
+							checked={settings.noRetire}
+							onChange={async () => {
+								await toWorker("career", "setNoRetire", {
+									pid,
+									noRetire: !settings.noRetire,
+								});
+							}}
+						/>
+						<label className="form-check-label" htmlFor="career-no-retire">
+							Грати до останнього (не йти на пенсію, поки рівень дозволяє)
+						</label>
+					</div>
+					{tid >= 0 ? (
+						<ActionButton
+							variant="secondary"
+							processing={trading}
+							disabled={!canRequestTrade}
+							onClick={async () => {
+								setTrading(true);
+								try {
+									await toWorker("career", "requestTrade", pid);
+								} finally {
+									setTrading(false);
+								}
+							}}
+						>
+							Попросити обмін
+						</ActionButton>
+					) : null}
+					{tid !== PLAYER.UNDRAFTED ? (
+						<button
+							className="btn btn-sm btn-outline-danger"
+							onClick={async () => {
+								const proceed = await confirm(
+									"Завершити кар'єру цього гравця прямо зараз?",
+									{ okText: "Піти на пенсію" },
+								);
+								if (proceed) {
+									await toWorker("career", "retireNow", pid);
+								}
+							}}
+						>
+							Піти на пенсію
+						</button>
+					) : null}
+					<button
+						className="btn btn-sm btn-outline-secondary"
+						onClick={async () => {
+							const proceed = await confirm(
+								"Прибрати гравця зі списку кар'єр? Сам гравець залишиться в лізі.",
+								{ okText: "Прибрати" },
+							);
+							if (proceed) {
+								await toWorker("career", "removePlayer", pid);
+							}
+						}}
+					>
+						Прибрати зі списку
+					</button>
+				</div>
+			</div>
+		</div>
+	);
+};
+
+const DynastyForm = ({ parentPid }: { parentPid: number }) => {
+	const [firstName, setFirstName] = useState("");
+	const [creating, setCreating] = useState(false);
+
+	return (
+		<form
+			className="d-flex flex-wrap gap-2 align-items-center"
+			onSubmit={async (event) => {
+				event.preventDefault();
+				setCreating(true);
+				try {
+					await toWorker("career", "createDescendant", {
+						parentPid,
+						firstName,
+					});
+				} finally {
+					setCreating(false);
+				}
+			}}
+		>
+			<input
+				className="form-control form-control-sm"
+				style={{ width: 220 }}
+				placeholder="Ім'я сина (необов'язково)"
+				value={firstName}
+				onChange={(e) => setFirstName(e.target.value)}
+			/>
+			<ActionButton
+				type="submit"
+				processing={creating}
+				processingText="Створення"
+			>
+				Продовжити династію – син
+			</ActionButton>
+			<span className="text-body-secondary">
+				Син успадкує частину фізичних даних, навичок і характеру батька.
+			</span>
+		</form>
+	);
+};
+
 const Career = (props: View<"career">) => {
 	useTitleBar({ title: "Кар'єра" });
-	const [simming, setSimming] = useState(false);
+	const [showCreate, setShowCreate] = useState(false);
 
 	if (!props.basketball) {
 		return <p>Режим кар'єри доступний лише в баскетболі.</p>;
 	}
 
 	const { p } = props;
-	if (!p) {
-		return <StartCareer candidates={props.candidates} />;
+
+	const playersBar = (
+		<CareerPlayersBar
+			careerPlayers={props.careerPlayers}
+			selectedPid={p?.pid}
+			showCreate={showCreate || !p}
+			onCreate={() => setShowCreate((value) => !value)}
+		/>
+	);
+
+	if (!p || showCreate) {
+		return (
+			<>
+				{playersBar}
+				<StartCareer
+					candidates={props.candidates}
+					onDone={() => setShowCreate(false)}
+				/>
+			</>
+		);
 	}
 
 	const {
 		awardCounts,
+		canRequestTrade,
 		details,
 		contracts,
 		devTrait,
 		events,
+		family,
+		injuryProne,
 		peakOvr,
 		ratingKeys,
 		retired,
+		settings,
 		stats,
 		teamName,
 		teamsPlayedFor,
-	} = props as Required<View<"career">>;
+	} = props as FullView;
 
 	const latestRatings = p.ratings.at(-1);
 
@@ -286,15 +757,6 @@ const Career = (props: View<"career">) => {
 	} else {
 		status = teamName;
 	}
-
-	const sim = async (type: "season" | "career") => {
-		setSimming(true);
-		try {
-			await toWorker("career", "sim", { type });
-		} finally {
-			setSimming(false);
-		}
-	};
 
 	const seasonsPlayed = new Set(
 		p.stats.filter((row: any) => row.gp > 0).map((row: any) => row.season),
@@ -356,37 +818,18 @@ const Career = (props: View<"career">) => {
 			</div>
 
 			{!retired ? (
-				<div className="d-flex flex-wrap gap-2 mb-4">
-					<ActionButton
-						onClick={() => sim("season")}
-						processing={simming}
-						disabled={props.gameOver}
-					>
-						Симулювати сезон
-					</ActionButton>
-					<ActionButton
-						onClick={() => sim("career")}
-						processing={simming}
-						disabled={props.gameOver}
-						variant="secondary"
-					>
-						Симулювати всю кар'єру
-					</ActionButton>
-					<button
-						className="btn btn-outline-secondary"
-						onClick={async () => {
-							const proceed = await confirm(
-								"Припинити стежити за цим гравцем? Сам гравець залишиться в лізі.",
-								{ okText: "Припинити" },
-							);
-							if (proceed) {
-								await toWorker("career", "stopCareer", undefined);
-							}
-						}}
-					>
-						Інший гравець
-					</button>
-				</div>
+				<>
+					<SimControls
+						gameOver={props.gameOver}
+						pauseTypes={props.pauseTypes}
+					/>
+					<ManagementPanel
+						pid={p.pid}
+						tid={p.tid}
+						canRequestTrade={canRequestTrade}
+						settings={settings}
+					/>
+				</>
 			) : (
 				<div className="alert alert-secondary mb-4">
 					<h2 className="mb-2">Кар'єру завершено</h2>
@@ -395,20 +838,43 @@ const Career = (props: View<"career">) => {
 							{TRAIT_TEXT[devTrait]?.text}
 						</p>
 					) : null}
+					{injuryProne !== undefined ? (
+						<p className="mb-2">{injuryProneText(injuryProne)}</p>
+					) : null}
 					<p className="mb-2">
 						Сезонів: {seasonsPlayed} · Піковий рейтинг: {peakOvr}
 						{p.hof ? " · Зала слави" : ""}
+						{settings.generation > 1
+							? ` · ${settings.generation}-е покоління династії`
+							: ""}
 					</p>
-					<button
-						className="btn btn-primary"
-						onClick={async () => {
-							await toWorker("career", "stopCareer", undefined);
-						}}
-					>
-						Почати нову кар'єру
-					</button>
+					<DynastyForm parentPid={p.pid} />
+					{props.careerPlayers.some((cp) => !cp.retired) ? (
+						<div className="mt-2">
+							<SimControls
+								gameOver={props.gameOver}
+								pauseTypes={props.pauseTypes}
+								onlyAll
+							/>
+						</div>
+					) : null}
 				</div>
 			)}
+
+			{family.length > 0 ? (
+				<div className="mb-3">
+					<b>Родина:</b>{" "}
+					{family.map((relative, i) => (
+						<span key={`${relative.type}-${relative.pid}`}>
+							{i > 0 ? ", " : ""}
+							{RELATIVE_TEXT[relative.type] ?? relative.type}{" "}
+							<a href={helpers.leagueUrl(["player", relative.pid])}>
+								{relative.name}
+							</a>
+						</span>
+					))}
+				</div>
+			) : null}
 
 			<div className="row">
 				<div className="col-md-6 mb-3">
@@ -570,6 +1036,17 @@ const Career = (props: View<"career">) => {
 												Нагороди: {s.awards.join(", ")}
 											</div>
 										) : null}
+										{s.notes.map((note, i) => (
+											<div
+												key={i}
+												className={
+													note.good ? "text-success" : "text-warning-emphasis"
+												}
+											>
+												{note.good ? "▲ " : "▼ "}
+												{note.text}
+											</div>
+										))}
 										{s.milestones.length > 0 ? (
 											<div className="text-primary">
 												Віхи: {s.milestones.join(", ")}

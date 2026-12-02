@@ -1,4 +1,5 @@
-import { PLAYER, RATINGS } from "../../common/constants.ts";
+import { PHASE, PLAYER, RATINGS } from "../../common/constants.ts";
+import { DEFAULT_PAUSE_TYPES, getCareerPids } from "../api/career.ts";
 import { orderBy } from "../../common/utils.ts";
 import { formatPlayerAwardName } from "../../common/awards.ts";
 import { player } from "../core/index.ts";
@@ -59,6 +60,43 @@ const getCandidates = async () => {
 	return orderBy(candidates, "valueFuzz", "desc").slice(0, 150);
 };
 
+// All players followed in career mode, for switching between them
+const getCareerPlayers = async () => {
+	const players = [];
+	const season = g.get("season");
+	for (const pid of getCareerPids()) {
+		const p = await idb.merged.players.get(pid);
+		if (!p) {
+			continue;
+		}
+		const r = p.ratings.at(-1)!;
+		const retired = p.tid === PLAYER.RETIRED;
+		let status;
+		if (retired) {
+			status = `На пенсії (${p.retiredYear})`;
+		} else if (p.tid === PLAYER.UNDRAFTED) {
+			status = `Проспект ${p.draft.year}`;
+		} else if (p.tid === PLAYER.FREE_AGENT) {
+			status = "Вільний агент";
+		} else {
+			status = g.get("teamInfoCache")[p.tid]?.abbrev ?? "";
+		}
+		players.push({
+			pid,
+			name: `${p.firstName} ${p.lastName}`,
+			age: (retired ? p.retiredYear : season) - p.born.year,
+			pos: r.pos,
+			ovr: player.fuzzRating(r.ovr, r.fuzz),
+			peakOvr: Math.max(...p.ratings.map((row) => row.ovr)),
+			retired,
+			status,
+			generation: p.career?.generation ?? 1,
+			hof: !!p.hof,
+		});
+	}
+	return players;
+};
+
 export default defineView({
 	id: "career",
 	load: async () => {
@@ -72,14 +110,20 @@ export default defineView({
 				? await idb.merged.players.get(careerPid)
 				: undefined;
 
+		const common = {
+			basketball,
+			candidates: basketball ? await getCandidates() : [],
+			careerPlayers: await getCareerPlayers(),
+			gameOver: g.get("gameOver"),
+			pauseTypes: g.get("careerPauseTypes") ?? DEFAULT_PAUSE_TYPES,
+			phase,
+			season,
+		};
+
 		if (!pRaw) {
 			return {
-				basketball,
-				candidates: basketball ? await getCandidates() : [],
-				gameOver: g.get("gameOver"),
+				...common,
 				p: undefined,
-				phase,
-				season,
 			};
 		}
 
@@ -208,10 +252,15 @@ export default defineView({
 
 		const details = await getCareerDetails(pRaw);
 
+		// Family tree in career mode
+		const family = pRaw.relatives.map((relative) => ({
+			pid: relative.pid,
+			name: relative.name,
+			type: relative.type,
+		}));
+
 		return {
-			basketball,
-			candidates: [],
-			gameOver: g.get("gameOver"),
+			...common,
 			p: {
 				...p,
 				careerStatsPlayoffs: pPlayoffs?.careerStatsPlayoffs,
@@ -227,6 +276,21 @@ export default defineView({
 			teamsPlayedFor,
 			// Only revealed once the career is over
 			devTrait: retired ? pRaw.dev?.trait : undefined,
+			injuryProne: retired ? pRaw.dev?.injuryProne : undefined,
+			family,
+			history: pRaw.career?.history ?? [],
+			settings: {
+				focus: pRaw.career?.focus ?? "balanced",
+				noRetire: pRaw.career?.noRetire ?? false,
+				generation: pRaw.career?.generation ?? 1,
+				moodTraits: pRaw.moodTraits,
+			},
+			canRequestTrade:
+				pRaw.tid >= 0 &&
+				phase >= PHASE.PRESEASON &&
+				phase !== PHASE.PLAYOFFS &&
+				phase !== PHASE.AFTER_TRADE_DEADLINE &&
+				phase !== PHASE.DRAFT,
 			stats: STATS,
 			ratingKeys: RATINGS,
 			phase,

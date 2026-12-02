@@ -108,9 +108,16 @@ const finalize = async (
 	const autoPlayUntil = local.autoPlayUntil;
 	if (autoPlayUntil) {
 		let careerOver = false;
-		if (autoPlayUntil.stopOnRetirePid !== undefined) {
-			const p = await idb.merged.players.get(autoPlayUntil.stopOnRetirePid);
-			careerOver = !p || p.tid === PLAYER.RETIRED;
+		if (autoPlayUntil.stopOnRetirePids !== undefined) {
+			// Stop once all of these players are retired
+			careerOver = true;
+			for (const pid of autoPlayUntil.stopOnRetirePids) {
+				const p = await idb.merged.players.get(pid);
+				if (p && p.tid !== PLAYER.RETIRED) {
+					careerOver = false;
+					break;
+				}
+			}
 		}
 
 		if (

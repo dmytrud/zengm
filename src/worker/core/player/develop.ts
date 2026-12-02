@@ -15,8 +15,11 @@ import { g, helpers } from "../../util/index.ts";
 import type {
 	MinimalPlayerRatings,
 	NonEmptyArray,
+	PlayerCareerSettings,
 	PlayerDev,
 } from "../../../common/types.ts";
+import { applyTrainingFocus } from "./trainingFocus.ts";
+import { applyCareerEvents, getSeasonTypeNotes } from "./careerEvents.ts";
 import { ensureDev, getCeiling } from "./devTrait.ts";
 import genWeight from "./genWeight.ts";
 import potEstimator from "./potEstimator.ts";
@@ -139,6 +142,7 @@ const develop = async (
 			pot: number;
 			skills: string[];
 		};
+		career?: PlayerCareerSettings;
 		dev?: PlayerDev;
 		pos?: string;
 		ratings: NonEmptyArray<MinimalPlayerRatings>;
@@ -164,7 +168,7 @@ const develop = async (
 
 		if (!ratings.locked) {
 			const ceiling = dev ? getCeiling(dev, ratings.pot) : undefined;
-			await developSeason(
+			const seasonType = await developSeason(
 				ratings,
 				age,
 				p.srID,
@@ -172,6 +176,26 @@ const develop = async (
 				false,
 				ceiling,
 			);
+
+			if (__SPORT === "basketball" && p.career) {
+				if (p.career.focus) {
+					applyTrainingFocus(ratings as any, age, p.career.focus);
+				}
+
+				// Only for real seasons, not when generating a new player
+				if (!newPlayer && years === 1) {
+					const notes = [
+						...getSeasonTypeNotes(seasonType),
+						...applyCareerEvents(ratings as any, age),
+					];
+					if (notes.length > 0) {
+						p.career.history = [
+							...(p.career.history ?? []),
+							...notes.map((note) => ({ ...note, season: ratings.season })),
+						];
+					}
+				}
+			}
 		}
 	}
 

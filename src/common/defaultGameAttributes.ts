@@ -488,6 +488,8 @@ export const defaultGameAttributes: GameAttributesLeagueWithHistory = {
 	injuries: undefined,
 	tragicDeaths: undefined,
 	careerPid: undefined,
+	careerPids: undefined,
+	careerPauseTypes: undefined,
 	daysLeft: 0, // Used only for free agency
 	gameOver: false,
 	godMode: false,

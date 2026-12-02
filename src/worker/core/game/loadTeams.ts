@@ -289,6 +289,9 @@ export const processTeam = async (
 			ptModifier: p.ptModifier,
 			ovrs: rating.ovrs,
 
+			// Hidden injury proneness, see devTrait.ts
+			injuryProne: p.dev?.injuryProne ?? 1,
+
 			// GameSim state, not stats, so it's not part of the box score
 			energy: 1,
 		};
