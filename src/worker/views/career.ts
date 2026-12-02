@@ -1,5 +1,6 @@
 import { PLAYER, RATINGS } from "../../common/constants.ts";
 import { orderBy } from "../../common/utils.ts";
+import { formatPlayerAwardName } from "../../common/awards.ts";
 import { player } from "../core/index.ts";
 import { idb } from "../db/index.ts";
 import { defineView } from "../util/defineView.ts";
@@ -174,7 +175,7 @@ export default defineView({
 		// Award counts, for the summary
 		const awardCounts: Record<string, number> = {};
 		for (const award of pRaw.awards) {
-			const type = award.type ?? "";
+			const type = formatPlayerAwardName(award as any);
 			awardCounts[type] = (awardCounts[type] ?? 0) + 1;
 		}
 

@@ -1,4 +1,5 @@
 import type { Player } from "../../common/types.ts";
+import { formatPlayerAwardName } from "../../common/awards.ts";
 import { idb } from "../db/index.ts";
 import { g } from "../util/index.ts";
 
@@ -151,7 +152,7 @@ export const getCareerDetails = async (p: Player) => {
 
 		const awards = p.awards
 			.filter((award) => award.season === season)
-			.map((award) => award.type ?? "");
+			.map((award) => formatPlayerAwardName(award as any));
 
 		const injuries = p.injuries.filter((injury) => injury.season === season);
 		const gamesInjured = injuries.reduce(
