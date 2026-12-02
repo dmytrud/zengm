@@ -764,6 +764,7 @@ const Career = (props: View<"career">) => {
 
 	return (
 		<>
+			{playersBar}
 			<div className="d-flex flex-wrap gap-3 mb-3">
 				<div style={{ width: 120, height: 180 }}>
 					<PlayerPicture face={p.face} imgURL={p.imgURL} />
