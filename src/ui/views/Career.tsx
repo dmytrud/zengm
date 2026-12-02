@@ -82,8 +82,8 @@ const TRAIT_TEXT: Record<string, { text: string; className: string }> = {
 const CONTRACT_TYPES: Record<string, string> = {
 	rookie: "Контракт новачка",
 	freeAgent: "Вільний агент",
-	reSigned: "Продовження",
-	extension: "Продовження",
+	reSign: "Продовження",
+	unknown: "Інше",
 };
 
 const formatStat = (stat: string, value: any) => {
@@ -554,7 +554,7 @@ const Career = (props: View<"career">) => {
 					<ul className="mb-4">
 						{p.injuries.map((injury: any, i: number) => (
 							<li key={i}>
-								{injury.season}: {injury.type} ({injury.gamesRemaining} ігор)
+								{injury.season}: {injury.type} ({injury.games} ігор)
 							</li>
 						))}
 					</ul>

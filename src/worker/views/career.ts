@@ -161,7 +161,12 @@ export default defineView({
 				}
 				seenEids.add(event.eid);
 			}
-			if (event.type === undefined || event.text === undefined) {
+			// "healed" events just add noise, and injuries are listed separately
+			if (
+				event.type === undefined ||
+				event.text === undefined ||
+				event.type === "healed"
+			) {
 				continue;
 			}
 			events.push({
