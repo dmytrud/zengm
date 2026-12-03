@@ -6,7 +6,7 @@ import type {
 	Player,
 	PlayerWithoutKey,
 } from "../../common/types.ts";
-import { choice, randInt, shuffle } from "../../common/random.ts";
+import { choice, randInt, shuffle, uniformSeed } from "../../common/random.ts";
 import { game, league, player, team } from "../core/index.ts";
 import { cleanupAutoPlay, startAutoPlay } from "../core/league/autoPlay.ts";
 import {
@@ -472,15 +472,29 @@ export const getCareerOffers = async (p: Player) => {
 			dpidsRemove: [],
 			tradingPartnerTid: undefined,
 		});
+		const age = season - p.born.year;
+		let campInvite = false;
 		if (dv <= 0) {
-			continue;
+			// Not really wanted, but some teams with open roster spots invite young players to training camp on a minimum contract
+			const prob = age <= 23 ? 0.25 : age <= 27 ? 0.12 : 0.05;
+			if (
+				roster.length >= maxRosterSize ||
+				uniformSeed(p.pid * 31 + t.tid * 7 + season) >= prob
+			) {
+				continue;
+			}
+			campInvite = true;
 		}
 
 		const mood = await player.moodInfo(p, t.tid);
 		const asking = mood.contractAmount;
 		const payroll = await team.getPayroll(t.tid);
-		let amount = asking;
-		if (salaryCapType !== "none" && payroll + amount > salaryCap) {
+		let amount = campInvite ? minContract : asking;
+		if (
+			!campInvite &&
+			salaryCapType !== "none" &&
+			payroll + amount > salaryCap
+		) {
 			// Over the cap, so they can only offer what fits, or a minimum contract
 			const room = salaryCap - payroll;
 			if (salaryCapType === "hard" && room < minContract) {
@@ -490,8 +504,9 @@ export const getCareerOffers = async (p: Player) => {
 		}
 
 		const rank = values.filter((value) => value > p.value).length;
-		const role =
-			rank < 2
+		const role = campInvite
+			? "Тренувальний табір"
+			: rank < 2
 				? "Зірка команди"
 				: rank < 5
 					? "Стартер"
@@ -510,7 +525,11 @@ export const getCareerOffers = async (p: Player) => {
 			name: t.name,
 			abbrev: t.abbrev,
 			amount,
-			exp: demand.exp,
+			exp: campInvite
+				? g.get("phase") > PHASE.PLAYOFFS
+					? season + 1
+					: season
+				: demand.exp,
 			asking,
 			willing: mood.willing,
 			role,
