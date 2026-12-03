@@ -101,7 +101,7 @@ export const careerFreeAgencyStart = async (conditions: Conditions) => {
 		await logEvent(
 			{
 				type: FREE_AGENT_CHOICE_EVENT,
-				text: `<a href="${helpers.leagueUrl(["player", p.pid])}">${p.firstName} ${p.lastName}</a> – вільний агент. Обери його нову команду на сторінці <a href="${helpers.leagueUrl(["career"])}">Кар'єра</a>.`,
+				text: `<a href="${helpers.leagueUrl(["player", p.pid])}">${p.firstName} ${p.lastName}</a> is a free agent. Choose his new team on the <a href="${helpers.leagueUrl(["career"])}">Career</a> page.`,
 				pids: [p.pid],
 				score: 20,
 				showNotification: true,

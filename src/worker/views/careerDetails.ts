@@ -51,39 +51,39 @@ const sumSeason = (p: Player, season: number, playoffs: boolean) => {
 
 const getRole = (totals: SeasonTotals) => {
 	if (totals.gp === 0) {
-		return "Не грав";
+		return "Did not play";
 	}
 	const mpg = totals.min / totals.gp;
 	const startPct = totals.gs / totals.gp;
 	if (startPct >= 0.6 && mpg >= 32) {
-		return "Лідер команди";
+		return "Team leader";
 	}
 	if (startPct >= 0.5) {
-		return "Стартер";
+		return "Starter";
 	}
 	if (mpg >= 20) {
-		return "Ключовий запасний";
+		return "Key reserve";
 	}
 	if (mpg >= 10) {
-		return "Ротація";
+		return "Rotation";
 	}
-	return "Глибока лавка";
+	return "Deep bench";
 };
 
 const getPlayoffText = (playoffRoundsWon: number, numRounds: number) => {
 	if (playoffRoundsWon < 0) {
-		return "Не потрапили в плей-оф";
+		return "Missed the playoffs";
 	}
 	if (playoffRoundsWon >= numRounds) {
-		return "Чемпіони!";
+		return "Champions!";
 	}
 	if (playoffRoundsWon === numRounds - 1) {
-		return "Програли у фіналі";
+		return "Lost in the finals";
 	}
 	if (playoffRoundsWon === 0) {
-		return "Вибули в 1-му раунді";
+		return "Lost in the 1st round";
 	}
-	return `Вибули в ${playoffRoundsWon + 1}-му раунді`;
+	return `Lost in round ${playoffRoundsWon + 1}`;
 };
 
 const MILESTONES: {
@@ -93,27 +93,27 @@ const MILESTONES: {
 }[] = [
 	{
 		key: "pts",
-		label: "очок",
+		label: "points",
 		values: [1000, 5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000],
 	},
-	{ key: "trb", label: "підбирань", values: [1000, 5000, 10000, 15000] },
-	{ key: "ast", label: "передач", values: [1000, 5000, 10000, 15000] },
+	{ key: "trb", label: "rebounds", values: [1000, 5000, 10000, 15000] },
+	{ key: "ast", label: "assists", values: [1000, 5000, 10000, 15000] },
 ];
 
 const CAREER_HIGHS = [
-	["pts", "Очки"],
-	["trb", "Підбирання"],
-	["ast", "Передачі"],
-	["stl", "Перехоплення"],
-	["blk", "Блок-шоти"],
-	["tp", "Триочкові"],
+	["pts", "Points"],
+	["trb", "Rebounds"],
+	["ast", "Assists"],
+	["stl", "Steals"],
+	["blk", "Blocks"],
+	["tp", "Three pointers"],
 ] as const;
 
 const MOOD_TRAITS: Record<string, string> = {
-	F: "Слава – хоче грати багато хвилин і бути зіркою",
-	L: "Лояльність – цінує вірність своїй команді",
-	$: "Гроші – головне для нього контракт",
-	W: "Перемоги – хоче грати за команду-претендента",
+	F: "Fame – wants playing time and to be a star",
+	L: "Loyalty – values staying with his team",
+	$: "Money – the contract matters most",
+	W: "Winning – wants to play for a contender",
 };
 
 export const getCareerDetails = async (p: Player) => {
@@ -191,15 +191,13 @@ export const getCareerDetails = async (p: Player) => {
 			const after = before + totals[key] + playoffTotals[key];
 			for (const value of values) {
 				if (before < value && after >= value) {
-					milestones.push(
-						`${value.toLocaleString("uk-UA")} ${label} за кар'єру`,
-					);
+					milestones.push(`${value.toLocaleString("en-US")} career ${label}`);
 				}
 			}
 			cumulative[key] = after;
 		}
 
-		const role = noTeam ? "Без команди" : getRole(totals);
+		const role = noTeam ? "No team" : getRole(totals);
 		const playoffText = teamSeason
 			? getPlayoffText(teamSeason.playoffRoundsWon, numRounds)
 			: undefined;
@@ -209,46 +207,46 @@ export const getCareerDetails = async (p: Player) => {
 		// Short headline describing the season
 		const headlines: string[] = [];
 		if (champion) {
-			headlines.push("Чемпіон ліги");
+			headlines.push("League champion");
 		}
 		if (awards.some((a) => a === "Most Valuable Player")) {
-			headlines.push("MVP сезону");
+			headlines.push("Season MVP");
 		} else if (awards.some((a) => a === "Finals MVP")) {
-			headlines.push("MVP фіналу");
+			headlines.push("Finals MVP");
 		}
 		if (awards.some((a) => a === "All-Star")) {
-			headlines.push("Учасник Матчу всіх зірок");
+			headlines.push("All-Star");
 		}
 		if (totals.tids.length > 1) {
-			headlines.push("Обміняний посеред сезону");
+			headlines.push("Traded mid-season");
 		}
 		if (ovrChange !== undefined && ovrChange >= 6) {
-			headlines.push("Сезон-прорив");
+			headlines.push("Breakout season");
 		} else if (ovrChange !== undefined && ovrChange <= -5) {
-			headlines.push("Різкий спад");
+			headlines.push("Sharp decline");
 		}
 		if (gamesInjured >= 20) {
-			headlines.push("Сезон, зіпсований травмами");
+			headlines.push("Season ruined by injuries");
 		}
 		if (!noTeam && totals.gp === 0) {
 			headlines.push(
 				gamesInjured > 0
-					? "Весь сезон пропустив через травму"
-					: "Весь сезон просидів на лавці",
+					? "Missed the whole season injured"
+					: "Spent the whole season on the bench",
 			);
 		}
 		if (noTeam) {
 			headlines.push(
 				gamesInjured >= 20
-					? "Сезон пропущено через травму"
-					: "Сезон без команди – жоден клуб не підписав контракт",
+					? "Season lost to injury"
+					: "Season without a team – no club signed him",
 			);
 		}
 		if (headlines.length === 0) {
 			headlines.push(
-				role === "Лідер команди" || role === "Стартер"
-					? "Стабільний сезон"
-					: "Сезон у ролі запасного",
+				role === "Team leader" || role === "Starter"
+					? "Solid season"
+					: "Season as a reserve",
 			);
 		}
 
@@ -256,7 +254,7 @@ export const getCareerDetails = async (p: Player) => {
 		seasonSummaries.push({
 			season,
 			age: season - p.born.year,
-			team: t ? `${t.region} ${t.name}` : "Вільний агент",
+			team: t ? `${t.region} ${t.name}` : "Free agent",
 			abbrev: t?.abbrev ?? "FA",
 			noTeam,
 			numTeams: totals.tids.length,

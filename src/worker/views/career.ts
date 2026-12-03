@@ -77,11 +77,11 @@ const getCareerPlayers = async () => {
 		const retired = p.tid === PLAYER.RETIRED;
 		let status;
 		if (retired) {
-			status = `На пенсії (${p.retiredYear})`;
+			status = `Retired (${p.retiredYear})`;
 		} else if (p.tid === PLAYER.UNDRAFTED) {
-			status = `Проспект ${p.draft.year}`;
+			status = `${p.draft.year} prospect`;
 		} else if (p.tid === PLAYER.FREE_AGENT) {
-			status = "Вільний агент";
+			status = "Free agent";
 		} else {
 			status = g.get("teamInfoCache")[p.tid]?.abbrev ?? "";
 		}

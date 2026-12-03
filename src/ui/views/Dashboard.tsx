@@ -517,9 +517,9 @@ const Dashboard = ({ leagues }: View<"dashboard">) => {
 								href="/new_league/career"
 								className="btn btn-success dashboard-top-link dashboard-top-link-new me-3 mb-3"
 							>
-								Нова кар'єра
+								New player
 								<br />
-								<span className="dashboard-top-link-small">» Гравця</span>
+								<span className="dashboard-top-link-small">» career</span>
 							</a>
 						) : null}
 						<a
@@ -545,9 +545,9 @@ const Dashboard = ({ leagues }: View<"dashboard">) => {
 								href="/new_league/career"
 								className="btn btn-success dashboard-top-link dashboard-top-link-new me-3 mb-3"
 							>
-								Нова кар'єра
+								New player
 								<br />
-								<span className="dashboard-top-link-small">» Гравця</span>
+								<span className="dashboard-top-link-small">» career</span>
 							</a>
 						) : null}
 						<a

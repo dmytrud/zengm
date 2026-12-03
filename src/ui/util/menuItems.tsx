@@ -468,7 +468,7 @@ export const menuItems: (MenuItemLink | MenuItemHeader)[] = [
 				league: true,
 				commandPalette: true,
 				path: ["career"],
-				text: "Кар'єра",
+				text: "Career",
 			},
 			{
 				type: "link",

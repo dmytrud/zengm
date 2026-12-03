@@ -12,13 +12,13 @@ type Note = {
 
 const SEASON_TYPE_NOTES: Record<string, Note> = {
 	stagnation: {
-		text: "Рік стагнації – розвиток майже зупинився",
+		text: "Year of stagnation – development nearly stalled",
 		good: false,
 	},
-	breakout: { text: "Несподіваний прорив у розвитку", good: true },
-	setback: { text: "Регрес – відкат у формі", good: false },
-	ageless: { text: "Тримає форму всупереч віку", good: true },
-	sharpDecline: { text: "Різке падіння форми", good: false },
+	breakout: { text: "Unexpected development breakthrough", good: true },
+	setback: { text: "Setback – regressed in form", good: false },
+	ageless: { text: "Defying age, still in shape", good: true },
+	sharpDecline: { text: "Sharp drop in form", good: false },
 };
 
 export const getSeasonTypeNotes = (seasonType: string | undefined): Note[] => {
@@ -62,7 +62,7 @@ const EVENTS: CareerEvent[] = [
 			const keys = [choice(SKILL_KEYS), choice(SKILL_KEYS), choice(SKILL_KEYS)];
 			change(ratings, keys, randInt(1, 3));
 			return {
-				text: "Провів усе літо в залі з персональним тренером",
+				text: "Spent the whole summer in the gym with a personal trainer",
 				good: true,
 			};
 		},
@@ -73,7 +73,7 @@ const EVENTS: CareerEvent[] = [
 		apply: (ratings) => {
 			change(ratings, ["oiq", "diq"], randInt(2, 4));
 			return {
-				text: "Ветеран команди взяв його під опіку – краще розуміє гру",
+				text: "A team veteran took him under his wing – understands the game better",
 				good: true,
 			};
 		},
@@ -84,7 +84,7 @@ const EVENTS: CareerEvent[] = [
 			const keys = [choice(SKILL_KEYS), choice(SKILL_KEYS)];
 			change(ratings, keys, -randInt(1, 3));
 			return {
-				text: "Проблеми поза майданчиком відволікали від баскетболу",
+				text: "Off-court problems distracted him from basketball",
 				good: false,
 			};
 		},
@@ -94,7 +94,7 @@ const EVENTS: CareerEvent[] = [
 		apply: (ratings) => {
 			change(ratings, ["endu", "spd"], -randInt(2, 4));
 			return {
-				text: "Пропустив підготовку до сезону через хворобу",
+				text: "Missed preseason training due to illness",
 				good: false,
 			};
 		},
@@ -105,13 +105,13 @@ const EVENTS: CareerEvent[] = [
 			if (Math.random() < 0.5) {
 				change(ratings, ["tp", "fg", "ft"], randInt(2, 5));
 				return {
-					text: "Перебудував техніку кидка – і це спрацювало",
+					text: "Rebuilt his shooting form – and it worked",
 					good: true,
 				};
 			}
 			change(ratings, ["tp", "fg", "ft"], -randInt(2, 4));
 			return {
-				text: "Перебудував техніку кидка – невдало, влучність просіла",
+				text: "Rebuilt his shooting form – it failed, accuracy dropped",
 				good: false,
 			};
 		},
@@ -122,7 +122,7 @@ const EVENTS: CareerEvent[] = [
 		apply: (ratings) => {
 			change(ratings, ["endu", "oiq", "diq"], -randInt(1, 3));
 			return {
-				text: "Після великого контракту втратив мотивацію",
+				text: "Lost motivation after a big contract",
 				good: false,
 			};
 		},
@@ -133,7 +133,7 @@ const EVENTS: CareerEvent[] = [
 		apply: (ratings) => {
 			change(ratings, ["stre", "endu", "spd"], randInt(1, 3));
 			return {
-				text: "Перейшов на нову дієту й режим відновлення",
+				text: "Switched to a new diet and recovery routine",
 				good: true,
 			};
 		},
@@ -143,7 +143,7 @@ const EVENTS: CareerEvent[] = [
 		maxAge: 24,
 		apply: (ratings) => {
 			change(ratings, ["stre"], randInt(3, 7));
-			return { text: "Набрав м'язову масу за літо", good: true };
+			return { text: "Put on muscle over the summer", good: true };
 		},
 	},
 ];

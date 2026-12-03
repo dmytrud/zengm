@@ -185,7 +185,7 @@ const createPlayer = async (
 	logEvent(
 		{
 			type: "info",
-			text: `Розпочато кар'єру: <a href="${helpers.leagueUrl(["player", p2.pid])}">${p2.firstName} ${p2.lastName}</a>, проспект драфту ${p2.draft.year}.`,
+			text: `Career started: <a href="${helpers.leagueUrl(["player", p2.pid])}">${p2.firstName} ${p2.lastName}</a>, ${p2.draft.year} draft prospect.`,
 			showNotification: true,
 			saveToDb: false,
 		},
@@ -331,7 +331,7 @@ const createDescendant = async (
 	logEvent(
 		{
 			type: "info",
-			text: `Династія продовжується: <a href="${helpers.leagueUrl(["player", p2.pid])}">${p2.firstName} ${p2.lastName}</a>, син ${parent.firstName} ${parent.lastName}, проспект драфту ${p2.draft.year}.`,
+			text: `The dynasty continues: <a href="${helpers.leagueUrl(["player", p2.pid])}">${p2.firstName} ${p2.lastName}</a>, son of ${parent.firstName} ${parent.lastName}, ${p2.draft.year} draft prospect.`,
 			showNotification: true,
 			saveToDb: false,
 		},
@@ -505,14 +505,14 @@ export const getCareerOffers = async (p: Player) => {
 
 		const rank = values.filter((value) => value > p.value).length;
 		const role = campInvite
-			? "Тренувальний табір"
+			? "Training camp"
 			: rank < 2
-				? "Зірка команди"
+				? "Team star"
 				: rank < 5
-					? "Стартер"
+					? "Starter"
 					: rank < 8
-						? "Ротація"
-						: "Лавка";
+						? "Rotation"
+						: "Bench";
 
 		const teamSeason = await idb.cache.teamSeasons.indexGet(
 			"teamSeasonsByTidSeason",
@@ -558,7 +558,7 @@ const signWithTeam = async (
 		logEvent(
 			{
 				type: "error",
-				text: "Ця команда більше не робить пропозицію.",
+				text: "This team no longer has an offer.",
 				showNotification: true,
 				saveToDb: false,
 			},
@@ -631,13 +631,13 @@ const requestTrade = async (pid: number, conditions: Conditions) => {
 		phase === PHASE.DRAFT ||
 		phase < PHASE.PRESEASON
 	) {
-		notify("Зараз обміни неможливі.", "error");
+		notify("Trades are not possible right now.", "error");
 		return false;
 	}
 
 	const untradable = isUntradable(p);
 	if (untradable.untradable) {
-		notify(`Обмін неможливий: ${untradable.untradableMsg}`, "error");
+		notify(`Trade not possible: ${untradable.untradableMsg}`, "error");
 		return false;
 	}
 
@@ -690,7 +690,7 @@ const requestTrade = async (pid: number, conditions: Conditions) => {
 	}
 
 	notify(
-		"Жодна команда не погодилась на обмін. Спробуйте пізніше або піднімайте рейтинг гравця.",
+		"No team agreed to a trade. Try again later, or improve the player's rating.",
 		"error",
 	);
 	return false;
@@ -715,7 +715,7 @@ const sim = async (
 		logEvent(
 			{
 				type: "error",
-				text: "Неможливо симулювати, поки вас звільнено з посади GM.",
+				text: "You can't sim while you are fired as GM.",
 				showNotification: true,
 				saveToDb: false,
 			},

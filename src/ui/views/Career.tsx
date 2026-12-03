@@ -14,50 +14,50 @@ type CareerPos = "PG" | "SG" | "SF" | "PF" | "C";
 type CareerTalent = "low" | "medium" | "high" | "top";
 
 const POS_OPTIONS: [CareerPos, string][] = [
-	["PG", "PG – розігруючий захисник"],
-	["SG", "SG – атакуючий захисник"],
-	["SF", "SF – легкий форвард"],
-	["PF", "PF – важкий форвард"],
-	["C", "C – центровий"],
+	["PG", "PG – point guard"],
+	["SG", "SG – shooting guard"],
+	["SF", "SF – small forward"],
+	["PF", "PF – power forward"],
+	["C", "C – center"],
 ];
 
 const TALENT_OPTIONS: [CareerTalent, string][] = [
-	["low", "Низький (пізній вибір / недрафтований)"],
-	["medium", "Середній (2-й раунд)"],
-	["high", "Високий (1-й раунд)"],
-	["top", "Топ-проспект (лотерея)"],
+	["low", "Low (late pick / undrafted)"],
+	["medium", "Medium (2nd round)"],
+	["high", "High (1st round)"],
+	["top", "Top prospect (lottery)"],
 ];
 
 const RATING_LABELS: Record<string, string> = {
-	hgt: "Зр",
-	stre: "Сил",
-	spd: "Шв",
-	jmp: "Стр",
-	endu: "Вит",
-	ins: "Під",
-	dnk: "Дан",
-	ft: "ШК",
-	fg: "2О",
-	tp: "3О",
-	oiq: "IQ-А",
-	diq: "IQ-З",
-	drb: "Дриб",
-	pss: "Пас",
-	reb: "Підб",
+	hgt: "Hgt",
+	stre: "Str",
+	spd: "Spd",
+	jmp: "Jmp",
+	endu: "End",
+	ins: "Ins",
+	dnk: "Dnk",
+	ft: "FT",
+	fg: "2Pt",
+	tp: "3Pt",
+	oiq: "oIQ",
+	diq: "dIQ",
+	drb: "Drb",
+	pss: "Pss",
+	reb: "Reb",
 };
 
 const STAT_LABELS: Record<string, string> = {
-	gp: "І",
-	gs: "ІС",
-	min: "Хв",
-	pts: "Оч",
-	trb: "Підб",
-	ast: "Пер",
-	stl: "Пх",
-	blk: "Бл",
-	fgp: "КД%",
-	tpp: "3О%",
-	ftp: "ШК%",
+	gp: "G",
+	gs: "GS",
+	min: "MP",
+	pts: "PTS",
+	trb: "TRB",
+	ast: "AST",
+	stl: "STL",
+	blk: "BLK",
+	fgp: "FG%",
+	tpp: "3P%",
+	ftp: "FT%",
 	per: "PER",
 	ewa: "EWA",
 	ws: "WS",
@@ -66,24 +66,24 @@ const STAT_LABELS: Record<string, string> = {
 
 const TRAIT_TEXT: Record<string, { text: string; className: string }> = {
 	bust: {
-		text: "Баст – не реалізував свій потенціал",
+		text: "Bust – never reached his potential",
 		className: "text-danger",
 	},
 	normal: {
-		text: "Звичайний – розвивався приблизно як очікувалось",
+		text: "Normal – developed about as expected",
 		className: "text-body",
 	},
 	talent: {
-		text: "Талант – перевершив очікування скаутів",
+		text: "Talent – exceeded the scouts' expectations",
 		className: "text-success",
 	},
 };
 
 const CONTRACT_TYPES: Record<string, string> = {
-	rookie: "Контракт новачка",
-	freeAgent: "Вільний агент",
-	reSign: "Продовження",
-	unknown: "Інше",
+	rookie: "Rookie contract",
+	freeAgent: "Free agent",
+	reSign: "Re-signing",
+	unknown: "Other",
 };
 
 const formatStat = (stat: string, value: any) => {
@@ -118,11 +118,11 @@ const StartCareer = ({
 	return (
 		<div className="row">
 			<div className="col-lg-6 mb-4">
-				<h2>Створити нового гравця</h2>
+				<h2>Create a new player</h2>
 				<p>
-					Гравець з'явиться як проспект найближчого драфту. Його прихований тип
-					(баст, звичайний чи талант) стане відомим лише після завершення
-					кар'єри.
+					The player will appear as a prospect in the next draft. His hidden
+					type (bust, normal or talent) will only be revealed when his career is
+					over.
 				</p>
 				<form
 					onSubmit={async (event) => {
@@ -144,24 +144,24 @@ const StartCareer = ({
 					<div className="row">
 						<div className="col-sm-6 mb-3">
 							<label className="form-label" htmlFor="career-first">
-								Ім'я
+								First name
 							</label>
 							<input
 								id="career-first"
 								className="form-control"
-								placeholder="Випадкове"
+								placeholder="Random"
 								value={firstName}
 								onChange={(e) => setFirstName(e.target.value)}
 							/>
 						</div>
 						<div className="col-sm-6 mb-3">
 							<label className="form-label" htmlFor="career-last">
-								Прізвище
+								Last name
 							</label>
 							<input
 								id="career-last"
 								className="form-control"
-								placeholder="Випадкове"
+								placeholder="Random"
 								value={lastName}
 								onChange={(e) => setLastName(e.target.value)}
 							/>
@@ -169,7 +169,7 @@ const StartCareer = ({
 					</div>
 					<div className="mb-3">
 						<label className="form-label" htmlFor="career-pos">
-							Позиція
+							Position
 						</label>
 						<select
 							id="career-pos"
@@ -186,7 +186,7 @@ const StartCareer = ({
 					</div>
 					<div className="mb-3">
 						<label className="form-label" htmlFor="career-talent">
-							Рівень таланту
+							Talent level
 						</label>
 						<select
 							id="career-talent"
@@ -204,17 +204,17 @@ const StartCareer = ({
 					<ActionButton
 						type="submit"
 						processing={creating}
-						processingText="Створення"
+						processingText="Creating"
 					>
-						Почати кар'єру
+						Start career
 					</ActionButton>
 				</form>
 			</div>
 			<div className="col-lg-6 mb-4">
-				<h2>Або стежити за наявним гравцем</h2>
-				<p>Проспекти драфту та молоді гравці (до 22 років).</p>
+				<h2>Or follow an existing player</h2>
+				<p>Draft prospects and young players (age 22 and under).</p>
 				{candidates.length === 0 ? (
-					<p>Немає доступних гравців.</p>
+					<p>No players available.</p>
 				) : (
 					<form
 						onSubmit={async (event) => {
@@ -233,13 +233,13 @@ const StartCareer = ({
 						>
 							{candidates.map((c) => (
 								<option key={c.pid} value={c.pid}>
-									{c.name}, {c.pos}, {c.age} р., {c.ovr}/{c.pot}{" "}
-									{c.prospect ? `(драфт ${c.draftYear})` : `(${c.abbrev})`}
+									{c.name}, {c.pos}, age {c.age}, {c.ovr}/{c.pot}{" "}
+									{c.prospect ? `(${c.draftYear} draft)` : `(${c.abbrev})`}
 								</option>
 							))}
 						</select>
 						<button type="submit" className="btn btn-secondary">
-							Стежити за кар'єрою
+							Follow career
 						</button>
 					</form>
 				)}
@@ -251,47 +251,47 @@ const StartCareer = ({
 type FullView = Extract<View<"career">, { details: unknown }>;
 
 const RELATIVE_TEXT: Record<string, string> = {
-	father: "батько",
-	son: "син",
-	brother: "брат",
+	father: "father",
+	son: "son",
+	brother: "brother",
 };
 
 const injuryProneText = (injuryProne: number) => {
 	if (injuryProne < 0.8) {
-		return "Схильність до травм: «залізна людина» – травмувався рідше за інших";
+		return "Injury proneness: iron man – got hurt less than others";
 	}
 	if (injuryProne > 1.3) {
-		return "Схильність до травм: висока – тіло часто підводило";
+		return "Injury proneness: high – his body often let him down";
 	}
-	return "Схильність до травм: звичайна";
+	return "Injury proneness: normal";
 };
 
 const FOCUS_OPTIONS: [string, string][] = [
-	["balanced", "Збалансовано"],
-	["shooting", "Кидок (2О, 3О, ШК)"],
-	["inside", "Гра під кільцем (під кільцем, данки, підбирання, сила)"],
-	["playmaking", "Розіграш (дриблінг, передачі, IQ в атаці)"],
-	["defense", "Захист (IQ в захисті, підбирання, стрибок)"],
-	["athleticism", "Атлетизм (швидкість, стрибок, витривалість, сила)"],
+	["balanced", "Balanced"],
+	["shooting", "Shooting (2Pt, 3Pt, FT)"],
+	["inside", "Inside (inside scoring, dunks, rebounding, strength)"],
+	["playmaking", "Playmaking (dribbling, passing, offensive IQ)"],
+	["defense", "Defense (defensive IQ, rebounding, jumping)"],
+	["athleticism", "Athleticism (speed, jumping, endurance, strength)"],
 ];
 
 const PRIORITY_OPTIONS: [MoodTrait, string][] = [
-	["$", "Гроші"],
-	["W", "Перемоги"],
-	["F", "Слава та ігровий час"],
-	["L", "Лояльність до команди"],
+	["$", "Money"],
+	["W", "Winning"],
+	["F", "Fame and playing time"],
+	["L", "Loyalty to team"],
 ];
 
 const PAUSE_OPTIONS: [string, string][] = [
-	["trade", "Обмін"],
-	["freeAgent", "Підписання контракту"],
-	["reSigned", "Продовження контракту"],
-	["release", "Відрахування з команди"],
-	["award", "Нагорода"],
-	["careerFreeAgent", "Вибір команди у вільній агенції"],
-	["injured", "Травма"],
-	["draft", "Драфт"],
-	["retired", "Пенсія"],
+	["trade", "Trade"],
+	["freeAgent", "Contract signing"],
+	["reSigned", "Contract extension"],
+	["release", "Released by team"],
+	["award", "Award"],
+	["careerFreeAgent", "Choosing a team in free agency"],
+	["injured", "Injury"],
+	["draft", "Draft"],
+	["retired", "Retirement"],
 ];
 
 const CareerPlayersBar = ({
@@ -328,7 +328,7 @@ const CareerPlayersBar = ({
 								onCreate();
 							}
 						}}
-						title={`Піковий рейтинг ${cp.peakOvr}`}
+						title={`Peak rating ${cp.peakOvr}`}
 					>
 						{cp.generation > 1 ? `${cp.generation}. ` : ""}
 						{cp.name} · {cp.pos} · {cp.retired ? cp.peakOvr : cp.ovr} ·{" "}
@@ -340,7 +340,7 @@ const CareerPlayersBar = ({
 					className={`btn btn-sm ${showCreate ? "btn-success" : "btn-outline-success"}`}
 					onClick={onCreate}
 				>
-					+ Новий гравець
+					+ New player
 				</button>
 			</div>
 		</div>
@@ -378,7 +378,7 @@ const SimControls = ({
 				disabled={gameOver || simming}
 				onClick={() => sim("allCareers")}
 			>
-				Симулювати, поки всі ваші гравці не завершать кар'єру
+				Sim until all your players have retired
 			</button>
 		);
 	}
@@ -386,42 +386,42 @@ const SimControls = ({
 	return (
 		<div className="card mb-3">
 			<div className="card-body py-2">
-				<div className="fw-bold mb-2">Симуляція</div>
+				<div className="fw-bold mb-2">Simulation</div>
 				<div className="d-flex flex-wrap gap-2 mb-2">
 					<button
 						className={buttonClass}
 						disabled={gameOver || simming}
 						onClick={() => sim("week")}
 					>
-						Тиждень
+						Week
 					</button>
 					<button
 						className={buttonClass}
 						disabled={gameOver || simming}
 						onClick={() => sim("untilPlayoffs")}
 					>
-						До плей-оф
+						Until playoffs
 					</button>
 					<button
 						className={buttonClass}
 						disabled={gameOver || simming}
 						onClick={() => sim("untilDraft")}
 					>
-						До драфту
+						Until draft
 					</button>
 					<button
 						className={buttonClass}
 						disabled={gameOver || simming}
 						onClick={() => sim("untilFreeAgency")}
 					>
-						До вільних агентів
+						Until free agency
 					</button>
 					<ActionButton
 						onClick={() => sim("season")}
 						processing={simming}
 						disabled={gameOver}
 					>
-						Сезон
+						Season
 					</ActionButton>
 					<div className="input-group input-group-sm" style={{ width: 170 }}>
 						<input
@@ -439,7 +439,7 @@ const SimControls = ({
 								sim("seasons", { numSeasons: Number(numSeasons) || 1 })
 							}
 						>
-							сезонів
+							seasons
 						</button>
 					</div>
 					<button
@@ -447,28 +447,28 @@ const SimControls = ({
 						disabled={gameOver || simming}
 						onClick={() => sim("career")}
 					>
-						Вся кар'єра
+						Whole career
 					</button>
 					<button
 						className="btn btn-sm btn-secondary"
 						disabled={gameOver || simming}
 						onClick={() => sim("allCareers")}
 					>
-						Усі кар'єри
+						All careers
 					</button>
 				</div>
 				<button
 					className="btn btn-link btn-sm p-0"
 					onClick={() => setShowPause((value) => !value)}
 				>
-					Автопауза:{" "}
-					{pauseTypes.length > 0 ? `${pauseTypes.length} подій` : "вимкнена"}{" "}
+					Auto pause:{" "}
+					{pauseTypes.length > 0 ? `${pauseTypes.length} events` : "off"}{" "}
 					{showPause ? "▲" : "▼"}
 				</button>
 				{showPause ? (
 					<div className="mt-2">
 						<div className="text-body-secondary mb-1">
-							Симуляція зупиниться, коли з будь-яким вашим гравцем станеться:
+							The sim will stop when any of your players has a:
 						</div>
 						<div className="d-flex flex-wrap gap-3">
 							{PAUSE_OPTIONS.map(([type, text]) => (
@@ -502,8 +502,8 @@ const SimControls = ({
 };
 
 const STRATEGY_TEXT: Record<string, string> = {
-	contending: "Претендент",
-	rebuilding: "Перебудова",
+	contending: "Contending",
+	rebuilding: "Rebuilding",
 };
 
 const FreeAgencyPanel = ({
@@ -520,37 +520,37 @@ const FreeAgencyPanel = ({
 	return (
 		<div className="card mb-4 border-success">
 			<div className="card-body py-2">
-				<div className="fw-bold mb-2">Вільна агенція – пропозиції команд</div>
+				<div className="fw-bold mb-2">Free agency – team offers</div>
 				{!freeAgency.open ? (
 					<p className="mb-0">
-						Ринок вільних агентів відкриється з початком вільної агенції.
+						The free agent market opens when free agency starts.
 						{chooseTeam
-							? " Тоді тут з'являться пропозиції, і ти сам обереш команду."
+							? " Offers will show up here, and you pick the team."
 							: ""}
 					</p>
 				) : freeAgency.offers.length === 0 ? (
 					<p className="mb-0">
-						Поки жодна команда не зацікавлена. Зачекай кілька днів – вимоги
-						гравця з часом знижуються, а в командах звільняються місця.
+						No team is interested yet. Wait a few days – the player's demands
+						drop over time, and roster spots open up.
 					</p>
 				) : (
 					<>
 						<p className="mb-2 text-body-secondary">
 							{chooseTeam
-								? "AI не підпише гравця без тебе до початку регулярного сезону. Обери команду:"
-								: "Можеш обрати команду сам, або AI вирішить за тебе."}
+								? "The AI won't sign him without you until the regular season starts. Pick a team:"
+								: "You can pick the team yourself, or the AI will decide for you."}
 						</p>
 						<div className="table-responsive">
 							<table className="table table-sm table-striped mb-0">
 								<thead>
 									<tr>
-										<th>Команда</th>
-										<th>Баланс</th>
-										<th>Статус</th>
-										<th>Роль</th>
-										<th>Пропозиція</th>
-										<th>Гравець просить</th>
-										<th>Бажання</th>
+										<th>Team</th>
+										<th>Record</th>
+										<th>Status</th>
+										<th>Role</th>
+										<th>Offer</th>
+										<th>Asking</th>
+										<th>Interest</th>
 										<th />
 									</tr>
 								</thead>
@@ -563,7 +563,7 @@ const FreeAgencyPanel = ({
 												</a>
 												{offer.current ? (
 													<span className="badge bg-secondary ms-1">
-														колишня
+														former
 													</span>
 												) : null}
 											</td>
@@ -576,16 +576,16 @@ const FreeAgencyPanel = ({
 												<b>
 													{helpers.formatCurrency(offer.amount / 1000, "M")}
 												</b>
-												/рік до {offer.exp}
+												/yr thru {offer.exp}
 											</td>
 											<td>
 												{helpers.formatCurrency(offer.asking / 1000, "M")}
 											</td>
 											<td>
 												{offer.willing ? (
-													<span className="text-success">Хоче сюди</span>
+													<span className="text-success">Wants to go</span>
 												) : (
-													<span className="text-danger">Не в захваті</span>
+													<span className="text-danger">Not thrilled</span>
 												)}
 											</td>
 											<td>
@@ -604,7 +604,7 @@ const FreeAgencyPanel = ({
 														}
 													}}
 												>
-													{signing === offer.tid ? "..." : "Підписати"}
+													{signing === offer.tid ? "..." : "Sign"}
 												</button>
 											</td>
 										</tr>
@@ -635,11 +635,11 @@ const ManagementPanel = ({
 	return (
 		<div className="card mb-4">
 			<div className="card-body py-2">
-				<div className="fw-bold mb-2">Рішення гравця</div>
+				<div className="fw-bold mb-2">Player decisions</div>
 				<div className="row g-3">
 					<div className="col-md-6">
 						<label className="form-label mb-1" htmlFor="career-focus">
-							Фокус тренувань у міжсезоння
+							Off-season training focus
 						</label>
 						<select
 							id="career-focus"
@@ -659,11 +659,11 @@ const ManagementPanel = ({
 							))}
 						</select>
 						<div className="form-text">
-							Обрані навички ростуть швидше, інші трохи повільніше.
+							Chosen skills grow faster, others a bit slower.
 						</div>
 					</div>
 					<div className="col-md-6">
-						<div className="mb-1">Пріоритети на переговорах (до 2)</div>
+						<div className="mb-1">Contract priorities (up to 2)</div>
 						<div className="d-flex flex-wrap gap-3">
 							{PRIORITY_OPTIONS.map(([trait, text]) => {
 								const checked = settings.moodTraits.includes(trait);
@@ -696,7 +696,7 @@ const ManagementPanel = ({
 							})}
 						</div>
 						<div className="form-text">
-							Впливає на те, з якою командою гравець підпише контракт.
+							Affects which team the player signs with.
 						</div>
 					</div>
 				</div>
@@ -715,7 +715,7 @@ const ManagementPanel = ({
 							}}
 						/>
 						<label className="form-check-label" htmlFor="career-choose-team">
-							Сам обираю команду у вільній агенції
+							I choose the team in free agency
 						</label>
 					</div>
 					<div className="form-check">
@@ -732,7 +732,7 @@ const ManagementPanel = ({
 							}}
 						/>
 						<label className="form-check-label" htmlFor="career-no-retire">
-							Грати до останнього (не йти на пенсію, поки рівень дозволяє)
+							Play as long as possible (don't retire while still good enough)
 						</label>
 					</div>
 					{tid >= 0 ? (
@@ -749,7 +749,7 @@ const ManagementPanel = ({
 								}
 							}}
 						>
-							Попросити обмін
+							Request trade
 						</ActionButton>
 					) : null}
 					{tid !== PLAYER.UNDRAFTED ? (
@@ -757,30 +757,30 @@ const ManagementPanel = ({
 							className="btn btn-sm btn-outline-danger"
 							onClick={async () => {
 								const proceed = await confirm(
-									"Завершити кар'єру цього гравця прямо зараз?",
-									{ okText: "Піти на пенсію" },
+									"End this player's career right now?",
+									{ okText: "Retire" },
 								);
 								if (proceed) {
 									await toWorker("career", "retireNow", pid);
 								}
 							}}
 						>
-							Піти на пенсію
+							Retire
 						</button>
 					) : null}
 					<button
 						className="btn btn-sm btn-outline-secondary"
 						onClick={async () => {
 							const proceed = await confirm(
-								"Прибрати гравця зі списку кар'єр? Сам гравець залишиться в лізі.",
-								{ okText: "Прибрати" },
+								"Remove this player from your careers? The player stays in the league.",
+								{ okText: "Remove" },
 							);
 							if (proceed) {
 								await toWorker("career", "removePlayer", pid);
 							}
 						}}
 					>
-						Прибрати зі списку
+						Remove from list
 					</button>
 				</div>
 			</div>
@@ -811,30 +811,31 @@ const DynastyForm = ({ parentPid }: { parentPid: number }) => {
 			<input
 				className="form-control form-control-sm"
 				style={{ width: 220 }}
-				placeholder="Ім'я сина (необов'язково)"
+				placeholder="Son's first name (optional)"
 				value={firstName}
 				onChange={(e) => setFirstName(e.target.value)}
 			/>
 			<ActionButton
 				type="submit"
 				processing={creating}
-				processingText="Створення"
+				processingText="Creating"
 			>
-				Продовжити династію – син
+				Continue the dynasty – son
 			</ActionButton>
 			<span className="text-body-secondary">
-				Син успадкує частину фізичних даних, навичок і характеру батька.
+				The son inherits some of his father's physical traits, skills and
+				personality.
 			</span>
 		</form>
 	);
 };
 
 const Career = (props: View<"career">) => {
-	useTitleBar({ title: "Кар'єра" });
+	useTitleBar({ title: "Career" });
 	const [showCreate, setShowCreate] = useState(false);
 
 	if (!props.basketball) {
-		return <p>Режим кар'єри доступний лише в баскетболі.</p>;
+		return <p>Career mode is only available in basketball.</p>;
 	}
 
 	const { p } = props;
@@ -884,12 +885,12 @@ const Career = (props: View<"career">) => {
 	if (retired) {
 		status =
 			p.diedYear !== null
-				? `Помер у ${p.diedYear}`
-				: `На пенсії з ${p.retiredYear}`;
+				? `Died in ${p.diedYear}`
+				: `Retired in ${p.retiredYear}`;
 	} else if (p.tid === PLAYER.UNDRAFTED) {
-		status = `Проспект драфту ${p.draft.year}`;
+		status = `${p.draft.year} draft prospect`;
 	} else if (p.tid === PLAYER.FREE_AGENT) {
-		status = "Вільний агент";
+		status = "Free agent";
 	} else {
 		status = teamName;
 	}
@@ -914,11 +915,11 @@ const Career = (props: View<"career">) => {
 					<div className="mb-1">
 						<b>{status}</b>
 						{latestRatings ? ` · ${latestRatings.pos}` : null}
-						{!retired ? ` · ${p.age} р.` : null}
+						{!retired ? ` · age ${p.age}` : null}
 					</div>
 					{latestRatings && !retired ? (
 						<div className="mb-1">
-							Загальний рейтинг: <b>{latestRatings.ovr}</b> · Потенціал:{" "}
+							Overall: <b>{latestRatings.ovr}</b> · Potential:{" "}
 							<b>
 								{p.tid === PLAYER.UNDRAFTED
 									? `~${latestRatings.pot}`
@@ -927,27 +928,28 @@ const Career = (props: View<"career">) => {
 							{p.tid === PLAYER.UNDRAFTED ? (
 								<span className="text-body-secondary">
 									{" "}
-									(оцінка скаутів, точний потенціал стане відомим на драфті)
+									(scouting estimate, the exact potential is revealed at the
+									draft)
 								</span>
 							) : null}
 						</div>
 					) : null}
 					{p.draft.round > 0 ? (
 						<div className="mb-1">
-							Драфт {p.draft.year}: раунд {p.draft.round}, пік {p.draft.pick}
+							{p.draft.year} draft: round {p.draft.round}, pick {p.draft.pick}
 						</div>
 					) : p.tid !== PLAYER.UNDRAFTED ? (
-						<div className="mb-1">Недрафтований</div>
+						<div className="mb-1">Undrafted</div>
 					) : null}
 					{p.contract && p.tid >= 0 ? (
 						<div className="mb-1">
-							Контракт: {helpers.formatCurrency(p.contract.amount, "M")}
-							/рік до {p.contract.exp}
+							Contract: {helpers.formatCurrency(p.contract.amount, "M")}
+							/yr thru {p.contract.exp}
 						</div>
 					) : null}
 					{p.injury && p.injury.gamesRemaining > 0 ? (
 						<div className="mb-1 text-danger">
-							Травма: {p.injury.type} (ще {p.injury.gamesRemaining} ігор)
+							Injury: {p.injury.type} ({p.injury.gamesRemaining} more games)
 						</div>
 					) : null}
 					{latestRatings ? <SkillsBlock skills={latestRatings.skills} /> : null}
@@ -976,7 +978,7 @@ const Career = (props: View<"career">) => {
 				</>
 			) : (
 				<div className="alert alert-secondary mb-4">
-					<h2 className="mb-2">Кар'єру завершено</h2>
+					<h2 className="mb-2">Career over</h2>
 					{devTrait ? (
 						<p className={`mb-2 fw-bold ${TRAIT_TEXT[devTrait]?.className}`}>
 							{TRAIT_TEXT[devTrait]?.text}
@@ -986,10 +988,10 @@ const Career = (props: View<"career">) => {
 						<p className="mb-2">{injuryProneText(injuryProne)}</p>
 					) : null}
 					<p className="mb-2">
-						Сезонів: {seasonsPlayed} · Піковий рейтинг: {peakOvr}
-						{p.hof ? " · Зала слави" : ""}
+						Seasons: {seasonsPlayed} · Peak rating: {peakOvr}
+						{p.hof ? " · Hall of Fame" : ""}
 						{settings.generation > 1
-							? ` · ${settings.generation}-е покоління династії`
+							? ` · dynasty generation ${settings.generation}`
 							: ""}
 					</p>
 					<DynastyForm parentPid={p.pid} />
@@ -1007,7 +1009,7 @@ const Career = (props: View<"career">) => {
 
 			{family.length > 0 ? (
 				<div className="mb-3">
-					<b>Родина:</b>{" "}
+					<b>Family:</b>{" "}
 					{family.map((relative, i) => (
 						<span key={`${relative.type}-${relative.pid}`}>
 							{i > 0 ? ", " : ""}
@@ -1022,34 +1024,34 @@ const Career = (props: View<"career">) => {
 
 			<div className="row">
 				<div className="col-md-6 mb-3">
-					<h2>Підсумок</h2>
+					<h2>Summary</h2>
 					<ul className="list-unstyled">
-						<li>Сезонів у лізі: {seasonsPlayed}</li>
-						<li>Піковий рейтинг: {peakOvr}</li>
+						<li>Seasons in the league: {seasonsPlayed}</li>
+						<li>Peak rating: {peakOvr}</li>
 						{details.championships > 0 ? (
 							<li>
-								Чемпіонських титулів: <b>{details.championships}</b>
+								Championships: <b>{details.championships}</b>
 							</li>
 						) : null}
 						{details.allStars > 0 ? (
-							<li>Матчів усіх зірок: {details.allStars}</li>
+							<li>All-Star games: {details.allStars}</li>
 						) : null}
 						<li>
-							Усього: {details.careerTotals.pts.toLocaleString("uk-UA")} оч.,{" "}
-							{details.careerTotals.trb.toLocaleString("uk-UA")} підб.,{" "}
-							{details.careerTotals.ast.toLocaleString("uk-UA")} пер.
+							Totals: {details.careerTotals.pts.toLocaleString("en-US")} pts,{" "}
+							{details.careerTotals.trb.toLocaleString("en-US")} reb,{" "}
+							{details.careerTotals.ast.toLocaleString("en-US")} ast
 						</li>
 						{p.careerStats && (p.careerStats.gp ?? 0) > 0 ? (
 							<li>
-								Кар'єра: {p.careerStats.gp} ігор,{" "}
-								{formatStat("pts", p.careerStats.pts)} оч.,{" "}
-								{formatStat("trb", p.careerStats.trb)} підб.,{" "}
-								{formatStat("ast", p.careerStats.ast)} пер. за гру
+								Career: {p.careerStats.gp} games,{" "}
+								{formatStat("pts", p.careerStats.pts)} pts,{" "}
+								{formatStat("trb", p.careerStats.trb)} reb,{" "}
+								{formatStat("ast", p.careerStats.ast)} ast per game
 							</li>
 						) : null}
 						{teamsPlayedFor.length > 0 ? (
 							<li>
-								Команди:{" "}
+								Teams:{" "}
 								{teamsPlayedFor.map((t, i) => (
 									<span key={t.tid}>
 										{i > 0 ? ", " : ""}
@@ -1063,9 +1065,9 @@ const Career = (props: View<"career">) => {
 					</ul>
 				</div>
 				<div className="col-md-6 mb-3">
-					<h2>Нагороди</h2>
+					<h2>Awards</h2>
 					{Object.keys(awardCounts).length === 0 ? (
-						<p>Поки немає.</p>
+						<p>None yet.</p>
 					) : (
 						<ul className="list-unstyled">
 							{Object.entries(awardCounts).map(([type, count]) => (
@@ -1083,7 +1085,7 @@ const Career = (props: View<"career">) => {
 				<div className="row">
 					{details.moodTraits.length > 0 ? (
 						<div className="col-md-6 mb-3">
-							<h2>Характер</h2>
+							<h2>Personality</h2>
 							<ul className="list-unstyled">
 								{details.moodTraits.map((trait) => (
 									<li key={trait}>{trait}</li>
@@ -1093,14 +1095,14 @@ const Career = (props: View<"career">) => {
 					) : null}
 					{details.careerHighs.length > 0 ? (
 						<div className="col-md-6 mb-3">
-							<h2>Рекорди за гру</h2>
+							<h2>Single game highs</h2>
 							<ul className="list-unstyled">
 								{details.careerHighs.map((high) => (
 									<li key={high.label}>
 										{high.label}: <b>{high.value}</b>{" "}
 										<span className="text-body-secondary">
 											({high.season}
-											{high.playoffs ? ", плей-оф" : ""})
+											{high.playoffs ? ", playoffs" : ""})
 										</span>
 									</li>
 								))}
@@ -1112,7 +1114,7 @@ const Career = (props: View<"career">) => {
 
 			{details.seasonSummaries.length > 0 ? (
 				<>
-					<h2>Сезон за сезоном</h2>
+					<h2>Season by season</h2>
 					<div className="mb-4">
 						{details.seasonSummaries
 							.slice()
@@ -1126,12 +1128,12 @@ const Career = (props: View<"career">) => {
 										<div className="d-flex flex-wrap justify-content-between gap-2">
 											<div>
 												<b>
-													{s.season} · {s.age} р. · {s.team}
+													{s.season} · age {s.age} · {s.team}
 												</b>
 												{s.numTeams > 1 ? (
 													<span className="text-body-secondary">
 														{" "}
-														(+{s.numTeams - 1} інш. команда)
+														(+{s.numTeams - 1} other team)
 													</span>
 												) : null}
 											</div>
@@ -1140,14 +1142,14 @@ const Career = (props: View<"career">) => {
 										<div className="fw-bold mb-1">{s.headline}</div>
 										{s.gp === 0 ? (
 											<div className="text-body-secondary">
-												Не зіграв жодної гри
+												Did not play a game
 												{s.ovr !== undefined ? ` · OVR ${s.ovr}` : ""}
 											</div>
 										) : null}
 										<div className={s.gp === 0 ? "d-none" : undefined}>
-											{s.gp} ігор ({s.gs} у старті), {s.mpg.toFixed(1)} хв ·{" "}
-											{s.ppg.toFixed(1)} оч, {s.rpg.toFixed(1)} підб,{" "}
-											{s.apg.toFixed(1)} пер
+											{s.gp} games ({s.gs} starts), {s.mpg.toFixed(1)} min ·{" "}
+											{s.ppg.toFixed(1)} pts, {s.rpg.toFixed(1)} reb,{" "}
+											{s.apg.toFixed(1)} ast
 											{s.ovr !== undefined ? (
 												<>
 													{" "}
@@ -1168,16 +1170,15 @@ const Career = (props: View<"career">) => {
 											) : null}
 										</div>
 										<div className={s.noTeam ? "d-none" : undefined}>
-											Команда:{" "}
-											{s.won !== undefined ? `${s.won}-${s.lost}` : "?"}
+											Team: {s.won !== undefined ? `${s.won}-${s.lost}` : "?"}
 											{s.playoffText ? ` · ${s.playoffText}` : ""}
 											{s.playoffGp > 0
-												? ` · плей-оф: ${s.playoffGp} ігор, ${s.playoffPpg.toFixed(1)} оч`
+												? ` · playoffs: ${s.playoffGp} games, ${s.playoffPpg.toFixed(1)} pts`
 												: ""}
 										</div>
 										{s.awards.length > 0 ? (
 											<div className="text-success">
-												Нагороди: {s.awards.join(", ")}
+												Awards: {s.awards.join(", ")}
 											</div>
 										) : null}
 										{s.notes.map((note, i) => (
@@ -1193,12 +1194,12 @@ const Career = (props: View<"career">) => {
 										))}
 										{s.milestones.length > 0 ? (
 											<div className="text-primary">
-												Віхи: {s.milestones.join(", ")}
+												Milestones: {s.milestones.join(", ")}
 											</div>
 										) : null}
 										{s.injuries.length > 0 ? (
 											<div className="text-danger">
-												Травми (пропущено {s.gamesInjured} ігор):{" "}
+												Injuries ({s.gamesInjured} games missed):{" "}
 												{s.injuries
 													.map((injury) => `${injury.type} (${injury.games})`)
 													.join(", ")}
@@ -1211,14 +1212,14 @@ const Career = (props: View<"career">) => {
 				</>
 			) : null}
 
-			<h2>Розвиток рейтингів</h2>
+			<h2>Ratings progression</h2>
 			<div className="table-responsive mb-4">
 				<table className="table table-sm table-striped table-hover text-center">
 					<thead>
 						<tr>
-							<th>Сезон</th>
-							<th>Вік</th>
-							<th>Поз</th>
+							<th>Season</th>
+							<th>Age</th>
+							<th>Pos</th>
 							<th>OVR</th>
 							<th>POT</th>
 							{ratingKeys.map((key) => (
@@ -1259,13 +1260,13 @@ const Career = (props: View<"career">) => {
 			</div>
 
 			<StatsTable
-				title="Статистика (регулярний сезон)"
+				title="Stats (regular season)"
 				rows={p.stats}
 				career={p.careerStats}
 				stats={stats}
 			/>
 			<StatsTable
-				title="Статистика (плей-оф)"
+				title="Stats (playoffs)"
 				rows={p.statsPlayoffs}
 				career={p.careerStatsPlayoffs}
 				stats={stats}
@@ -1273,15 +1274,15 @@ const Career = (props: View<"career">) => {
 
 			{contracts.length > 0 ? (
 				<>
-					<h2>Контракти</h2>
+					<h2>Contracts</h2>
 					<div className="table-responsive mb-4">
 						<table className="table table-sm table-striped">
 							<thead>
 								<tr>
-									<th>Сезони</th>
-									<th>Тип</th>
-									<th>За рік</th>
-									<th>Усього</th>
+									<th>Seasons</th>
+									<th>Type</th>
+									<th>Per year</th>
+									<th>Total</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -1303,20 +1304,20 @@ const Career = (props: View<"career">) => {
 
 			{p.injuries.length > 0 ? (
 				<>
-					<h2>Травми</h2>
+					<h2>Injuries</h2>
 					<ul className="mb-4">
 						{p.injuries.map((injury: any, i: number) => (
 							<li key={i}>
-								{injury.season}: {injury.type} ({injury.games} ігор)
+								{injury.season}: {injury.type} ({injury.games} games)
 							</li>
 						))}
 					</ul>
 				</>
 			) : null}
 
-			<h2>Хроніка кар'єри</h2>
+			<h2>Career timeline</h2>
 			{events.length === 0 ? (
-				<p>Поки нічого не сталося.</p>
+				<p>Nothing has happened yet.</p>
 			) : (
 				<ul className="list-group mb-4">
 					{events
@@ -1357,9 +1358,9 @@ const StatsTable = ({
 				<table className="table table-sm table-striped table-hover text-center">
 					<thead>
 						<tr>
-							<th>Сезон</th>
-							<th>Команда</th>
-							<th>Вік</th>
+							<th>Season</th>
+							<th>Team</th>
+							<th>Age</th>
 							{stats.map((stat) => (
 								<th key={stat}>{STAT_LABELS[stat] ?? stat}</th>
 							))}
@@ -1380,7 +1381,7 @@ const StatsTable = ({
 					{career && career.gp > 0 ? (
 						<tfoot>
 							<tr className="fw-bold">
-								<td>Кар'єра</td>
+								<td>Career</td>
 								<td />
 								<td />
 								{stats.map((stat) => (

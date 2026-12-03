@@ -1631,13 +1631,13 @@ const NewLeague = (props: View<"newLeague">) => {
 											className="form-check-label"
 											htmlFor="new-league-career-mode"
 										>
-											<b>Режим кар'єри гравця</b>
+											<b>Player career mode</b>
 										</label>
 									</div>
 									<span className="text-body-secondary">
-										Ви не керуєте командою: AI керує всіма командами, а ви
-										створюєте гравця і стежите за його кар'єрою від драфту до
-										пенсії.
+										You don't control a team: the AI runs every team, and you
+										create a player and follow his career from the draft to
+										retirement.
 									</span>
 								</div>
 							) : null}
