@@ -573,10 +573,14 @@ const FreeAgencyPanel = ({
 											<td>{STRATEGY_TEXT[offer.strategy] ?? offer.strategy}</td>
 											<td>{offer.role}</td>
 											<td>
-												<b>{helpers.formatCurrency(offer.amount, "M")}</b>/рік
-												до {offer.exp}
+												<b>
+													{helpers.formatCurrency(offer.amount / 1000, "M")}
+												</b>
+												/рік до {offer.exp}
 											</td>
-											<td>{helpers.formatCurrency(offer.asking, "M")}</td>
+											<td>
+												{helpers.formatCurrency(offer.asking / 1000, "M")}
+											</td>
 											<td>
 												{offer.willing ? (
 													<span className="text-success">Хоче сюди</span>
