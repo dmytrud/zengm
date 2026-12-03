@@ -1,3 +1,4 @@
+import { syncCareerTeam } from "../league/careerSync.ts";
 import { ALL_STAR_GAME_ONLY, PHASE } from "../../../common/constants.ts";
 import {
 	GameSim,
@@ -357,6 +358,7 @@ const playDays = async (
 			if (phase === PHASE.REGULAR_SEASON) {
 				await trade.betweenAiTeams();
 			}
+			await syncCareerTeam();
 		}
 
 		// More stuff for LeagueTopBar - update ovrs based on injuries, and (if user just played a game) update the score of the user's last game and add their next game

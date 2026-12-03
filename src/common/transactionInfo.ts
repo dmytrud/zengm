@@ -76,6 +76,10 @@ export const types: Partial<
 		text: "Re-signing",
 		category: "transaction",
 	},
+	careerFreeAgent: {
+		text: "Free Agency",
+		category: "transaction",
+	},
 	release: {
 		text: "Released",
 		category: "transaction",

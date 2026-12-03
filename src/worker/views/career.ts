@@ -1,5 +1,9 @@
 import { PHASE, PLAYER, RATINGS } from "../../common/constants.ts";
-import { DEFAULT_PAUSE_TYPES, getCareerPids } from "../api/career.ts";
+import {
+	DEFAULT_PAUSE_TYPES,
+	getCareerOffers,
+	getCareerPids,
+} from "../api/career.ts";
 import { orderBy } from "../../common/utils.ts";
 import { formatPlayerAwardName } from "../../common/awards.ts";
 import { player } from "../core/index.ts";
@@ -282,6 +286,7 @@ export default defineView({
 			settings: {
 				focus: pRaw.career?.focus ?? "balanced",
 				noRetire: pRaw.career?.noRetire ?? false,
+				chooseTeam: pRaw.career?.chooseTeam ?? true,
 				generation: pRaw.career?.generation ?? 1,
 				moodTraits: pRaw.moodTraits,
 			},
@@ -291,6 +296,7 @@ export default defineView({
 				phase !== PHASE.PLAYOFFS &&
 				phase !== PHASE.AFTER_TRADE_DEADLINE &&
 				phase !== PHASE.DRAFT,
+			freeAgency: retired ? undefined : await getCareerOffers(pRaw),
 			stats: STATS,
 			ratingKeys: RATINGS,
 			phase,

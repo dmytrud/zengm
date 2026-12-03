@@ -1,3 +1,4 @@
+import { syncCareerTeam } from "../league/careerSync.ts";
 import { PHASE } from "../../../common/constants.ts";
 import { league, phase, trade } from "../index.ts";
 import autoSign from "./autoSign.ts";
@@ -42,6 +43,7 @@ async function playDays(run: SimRun, numDays: number, conditions: Conditions) {
 				await recomputeLocalUITeamOvrs();
 				await updateStatus(helpers.daysLeft(true));
 				await trade.betweenAiTeams();
+				await syncCareerTeam();
 				await playDays(run, numDays - 1, conditions);
 			} else {
 				await cbNoDays();

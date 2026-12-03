@@ -1,3 +1,4 @@
+import { careerPlayerChoosesTeam } from "../league/careerSync.ts";
 import { PHASE, PLAYER, POSITION_COUNTS } from "../../../common/constants.ts";
 import {
 	contractNegotiation,
@@ -200,6 +201,14 @@ const newPhaseResignPlayers = async (
 			} else {
 				await idb.cache.negotiations.add(info);
 			}
+		} else if (!draftPick && careerPlayerChoosesTeam(p)) {
+			// Career mode: the user decides where his player signs, his old team can make an offer in free agency
+			player.addToFreeAgents(
+				p,
+				numPlayersTradedAwayNormalized,
+				"noContractToEnd",
+			);
+			await idb.cache.players.put(p);
 		} else {
 			let reSignPlayer = true;
 

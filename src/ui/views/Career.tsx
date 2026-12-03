@@ -288,6 +288,7 @@ const PAUSE_OPTIONS: [string, string][] = [
 	["reSigned", "Продовження контракту"],
 	["release", "Відрахування з команди"],
 	["award", "Нагорода"],
+	["careerFreeAgent", "Вибір команди у вільній агенції"],
 	["injured", "Травма"],
 	["draft", "Драфт"],
 	["retired", "Пенсія"],
@@ -500,6 +501,120 @@ const SimControls = ({
 	);
 };
 
+const STRATEGY_TEXT: Record<string, string> = {
+	contending: "Претендент",
+	rebuilding: "Перебудова",
+};
+
+const FreeAgencyPanel = ({
+	freeAgency,
+	pid,
+	chooseTeam,
+}: {
+	freeAgency: NonNullable<FullView["freeAgency"]>;
+	pid: number;
+	chooseTeam: boolean;
+}) => {
+	const [signing, setSigning] = useState<number | undefined>();
+
+	return (
+		<div className="card mb-4 border-success">
+			<div className="card-body py-2">
+				<div className="fw-bold mb-2">Вільна агенція – пропозиції команд</div>
+				{!freeAgency.open ? (
+					<p className="mb-0">
+						Ринок вільних агентів відкриється з початком вільної агенції.
+						{chooseTeam
+							? " Тоді тут з'являться пропозиції, і ти сам обереш команду."
+							: ""}
+					</p>
+				) : freeAgency.offers.length === 0 ? (
+					<p className="mb-0">
+						Поки жодна команда не зацікавлена. Зачекай кілька днів – вимоги
+						гравця з часом знижуються, а в командах звільняються місця.
+					</p>
+				) : (
+					<>
+						<p className="mb-2 text-body-secondary">
+							{chooseTeam
+								? "AI не підпише гравця без тебе до початку регулярного сезону. Обери команду:"
+								: "Можеш обрати команду сам, або AI вирішить за тебе."}
+						</p>
+						<div className="table-responsive">
+							<table className="table table-sm table-striped mb-0">
+								<thead>
+									<tr>
+										<th>Команда</th>
+										<th>Баланс</th>
+										<th>Статус</th>
+										<th>Роль</th>
+										<th>Пропозиція</th>
+										<th>Гравець просить</th>
+										<th>Бажання</th>
+										<th />
+									</tr>
+								</thead>
+								<tbody>
+									{freeAgency.offers.map((offer) => (
+										<tr key={offer.tid}>
+											<td>
+												<a href={helpers.leagueUrl(["roster", offer.abbrev])}>
+													{offer.region} {offer.name}
+												</a>
+												{offer.current ? (
+													<span className="badge bg-secondary ms-1">
+														колишня
+													</span>
+												) : null}
+											</td>
+											<td>
+												{offer.won}-{offer.lost}
+											</td>
+											<td>{STRATEGY_TEXT[offer.strategy] ?? offer.strategy}</td>
+											<td>{offer.role}</td>
+											<td>
+												<b>{helpers.formatCurrency(offer.amount, "M")}</b>/рік
+												до {offer.exp}
+											</td>
+											<td>{helpers.formatCurrency(offer.asking, "M")}</td>
+											<td>
+												{offer.willing ? (
+													<span className="text-success">Хоче сюди</span>
+												) : (
+													<span className="text-danger">Не в захваті</span>
+												)}
+											</td>
+											<td>
+												<button
+													className="btn btn-sm btn-success"
+													disabled={signing !== undefined}
+													onClick={async () => {
+														setSigning(offer.tid);
+														try {
+															await toWorker("career", "signWithTeam", {
+																pid,
+																tid: offer.tid,
+															});
+														} finally {
+															setSigning(undefined);
+														}
+													}}
+												>
+													{signing === offer.tid ? "..." : "Підписати"}
+												</button>
+											</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					</>
+				)}
+			</div>
+		</div>
+	);
+};
+
 const ManagementPanel = ({
 	canRequestTrade,
 	pid,
@@ -582,6 +697,23 @@ const ManagementPanel = ({
 					</div>
 				</div>
 				<div className="d-flex flex-wrap gap-3 align-items-center mt-3">
+					<div className="form-check">
+						<input
+							className="form-check-input"
+							type="checkbox"
+							id="career-choose-team"
+							checked={settings.chooseTeam}
+							onChange={async () => {
+								await toWorker("career", "setChooseTeam", {
+									pid,
+									chooseTeam: !settings.chooseTeam,
+								});
+							}}
+						/>
+						<label className="form-check-label" htmlFor="career-choose-team">
+							Сам обираю команду у вільній агенції
+						</label>
+					</div>
 					<div className="form-check">
 						<input
 							className="form-check-input"
@@ -820,6 +952,13 @@ const Career = (props: View<"career">) => {
 
 			{!retired ? (
 				<>
+					{p.tid === PLAYER.FREE_AGENT && props.freeAgency ? (
+						<FreeAgencyPanel
+							freeAgency={props.freeAgency}
+							pid={p.pid}
+							chooseTeam={settings.chooseTeam}
+						/>
+					) : null}
 					<SimControls
 						gameOver={props.gameOver}
 						pauseTypes={props.pauseTypes}

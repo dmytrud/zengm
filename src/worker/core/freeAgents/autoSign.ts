@@ -1,3 +1,4 @@
+import { careerPlayerChoosesTeam } from "../league/careerSync.ts";
 import { PLAYER } from "../../../common/constants.ts";
 import { player, team } from "../index.ts";
 import getBest from "./getBest.ts";
@@ -17,10 +18,9 @@ import { userControlsTeam } from "../../util/userControlsTeam.ts";
  * @return {Promise}
  */
 const autoSign = async () => {
-	const players = await idb.cache.players.indexGetAll(
-		"playersByTid",
-		PLAYER.FREE_AGENT,
-	);
+	const players = (
+		await idb.cache.players.indexGetAll("playersByTid", PLAYER.FREE_AGENT)
+	).filter((p) => !careerPlayerChoosesTeam(p));
 
 	if (players.length === 0) {
 		return;

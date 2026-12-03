@@ -16,6 +16,7 @@ import type { Conditions, Phase, PhaseReturn } from "../../../common/types.ts";
 import { getGlobalSettings } from "../../util/getGlobalSettings.ts";
 import { processScheduledEvents } from "./processScheduledEvents.ts";
 import { autoPlayStopsAt, cleanupAutoPlay } from "../league/autoPlay.ts";
+import { careerFreeAgencyStart, syncCareerTeam } from "../league/careerSync.ts";
 
 const save = async () => {
 	if (idb.cache.dirty) {
@@ -104,6 +105,12 @@ const finalize = async (
 		}
 	}
 
+	// Career mode: user team follows the player, and free agents pick their team
+	await syncCareerTeam();
+	if (phase === PHASE.FREE_AGENCY) {
+		await careerFreeAgencyStart(conditions);
+	}
+
 	// Save a reference, since local.autoPlayUntil might be cleared during an await below, if the user stops auto play
 	const autoPlayUntil = local.autoPlayUntil;
 	if (autoPlayUntil) {
@@ -120,10 +127,7 @@ const finalize = async (
 			}
 		}
 
-		if (
-			careerOver ||
-			autoPlayStopsAt(autoPlayUntil, g.get("season"), phase)
-		) {
+		if (careerOver || autoPlayStopsAt(autoPlayUntil, g.get("season"), phase)) {
 			if (!saved) {
 				await save();
 				await updateStatus();

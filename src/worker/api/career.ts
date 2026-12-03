@@ -7,7 +7,7 @@ import type {
 	PlayerWithoutKey,
 } from "../../common/types.ts";
 import { choice, randInt, shuffle } from "../../common/random.ts";
-import { game, league, player } from "../core/index.ts";
+import { game, league, player, team } from "../core/index.ts";
 import { cleanupAutoPlay, startAutoPlay } from "../core/league/autoPlay.ts";
 import {
 	addRelative,
@@ -33,6 +33,13 @@ import makeItWork from "../core/trade/makeItWork.ts";
 import processTrade from "../core/trade/processTrade.ts";
 import summary from "../core/trade/summary.ts";
 import { ValueChangeCalculator } from "../core/team/ValueChangeCalculator.ts";
+import {
+	FREE_AGENT_CHOICE_EVENT,
+	getCareerPids,
+	isFreeAgencyChoiceOpen,
+	syncCareerTeam,
+} from "../core/league/careerSync.ts";
+import { getContractDemand } from "../core/contract/index.ts";
 
 export type CareerPos = "PG" | "SG" | "SF" | "PF" | "C";
 export type CareerTalent = "low" | "medium" | "high" | "top";
@@ -53,6 +60,7 @@ export const DEFAULT_PAUSE_TYPES = [
 	"reSigned",
 	"release",
 	"award",
+	FREE_AGENT_CHOICE_EVENT,
 ];
 
 // Positions from pos.basketball.ts that count as each of the 5 main positions
@@ -85,14 +93,7 @@ const TALENTS: CareerTalent[] = ["low", "medium", "high", "top"];
 
 const MAX_CANDIDATES = 3000;
 
-export const getCareerPids = () => {
-	const careerPids = g.get("careerPids") ?? [];
-	const careerPid = g.get("careerPid");
-	if (careerPid !== undefined && !careerPids.includes(careerPid)) {
-		return [...careerPids, careerPid];
-	}
-	return careerPids;
-};
+export { getCareerPids };
 
 const addCareerPid = async (pid: number) => {
 	const careerPids = getCareerPids();
@@ -354,6 +355,7 @@ const followPlayer = async (pid: number) => {
 // Switch which career player is shown
 const selectPlayer = async (pid: number | undefined) => {
 	await league.setGameAttributes({ careerPid: pid });
+	await syncCareerTeam();
 	await toUI("realtimeUpdate", [["playerMovement"]]);
 };
 
@@ -403,6 +405,159 @@ const setNoRetire = async ({
 	const p = await getCareerPlayer(pid);
 	p.career = { ...p.career, noRetire };
 	await saveCareerPlayer(p);
+};
+
+const setChooseTeam = async ({
+	pid,
+	chooseTeam,
+}: {
+	pid: number;
+	chooseTeam: boolean;
+}) => {
+	const p = await getCareerPlayer(pid);
+	p.career = { ...p.career, chooseTeam };
+	await saveCareerPlayer(p);
+};
+
+export type CareerOffer = {
+	tid: number;
+	region: string;
+	name: string;
+	abbrev: string;
+	amount: number;
+	exp: number;
+	asking: number;
+	willing: boolean;
+	role: string;
+	rosterSize: number;
+	won: number;
+	lost: number;
+	strategy: string;
+	current: boolean;
+};
+
+// Contract offers from AI teams that want the player. The amount depends on how much he wants to play there (mood) and how much cap space the team has.
+export const getCareerOffers = async (p: Player) => {
+	const open = isFreeAgencyChoiceOpen();
+	if (p.tid !== PLAYER.FREE_AGENT || !open) {
+		return { open, offers: [] as CareerOffer[] };
+	}
+
+	const salaryCap = g.get("salaryCap");
+	const salaryCapType = g.get("salaryCapType");
+	const minContract = g.get("minContract");
+	const maxRosterSize = g.get("maxRosterSize");
+	const season = g.get("season");
+	const demand = getContractDemand(p);
+	const lastTid = p.stats.findLast((row) => row.tid >= 0)?.tid;
+
+	const valueChangeCalculator = new ValueChangeCalculator();
+	const offers: CareerOffer[] = [];
+	for (const t of await idb.cache.teams.getAll()) {
+		if (t.disabled) {
+			continue;
+		}
+		const roster = await idb.cache.players.indexGetAll("playersByTid", t.tid);
+		const values = roster.map((p2) => p2.value).sort((a, b) => b - a);
+		if (roster.length >= maxRosterSize && p.value <= (values.at(-1) ?? 0)) {
+			// No room, and he's not better than anyone they could cut
+			continue;
+		}
+
+		const dv = await valueChangeCalculator.evaluate({
+			tid: t.tid,
+			pidsAdd: [p.pid],
+			pidsRemove: [],
+			dpidsAdd: [],
+			dpidsRemove: [],
+			tradingPartnerTid: undefined,
+		});
+		if (dv <= 0) {
+			continue;
+		}
+
+		const mood = await player.moodInfo(p, t.tid);
+		const asking = mood.contractAmount;
+		const payroll = await team.getPayroll(t.tid);
+		let amount = asking;
+		if (salaryCapType !== "none" && payroll + amount > salaryCap) {
+			// Over the cap, so they can only offer what fits, or a minimum contract
+			const room = salaryCap - payroll;
+			if (salaryCapType === "hard" && room < minContract) {
+				continue;
+			}
+			amount = Math.max(minContract, helpers.roundContract(room));
+		}
+
+		const rank = values.filter((value) => value > p.value).length;
+		const role =
+			rank < 2
+				? "Зірка команди"
+				: rank < 5
+					? "Стартер"
+					: rank < 8
+						? "Ротація"
+						: "Лавка";
+
+		const teamSeason = await idb.cache.teamSeasons.indexGet(
+			"teamSeasonsByTidSeason",
+			[t.tid, season],
+		);
+
+		offers.push({
+			tid: t.tid,
+			region: t.region,
+			name: t.name,
+			abbrev: t.abbrev,
+			amount,
+			exp: demand.exp,
+			asking,
+			willing: mood.willing,
+			role,
+			rosterSize: roster.length,
+			won: teamSeason?.won ?? 0,
+			lost: teamSeason?.lost ?? 0,
+			strategy: t.strategy,
+			current: t.tid === lastTid,
+		});
+	}
+
+	offers.sort((a, b) => b.amount - a.amount);
+
+	return { open, offers };
+};
+
+// The player signs with the team of the user's choice
+const signWithTeam = async (
+	{ pid, tid }: { pid: number; tid: number },
+	conditions: Conditions,
+) => {
+	const p = await getCareerPlayer(pid);
+	const { offers } = await getCareerOffers(p);
+	const offer = offers.find((offer2) => offer2.tid === tid);
+	if (!offer) {
+		logEvent(
+			{
+				type: "error",
+				text: "Ця команда більше не робить пропозицію.",
+				showNotification: true,
+				saveToDb: false,
+			},
+			conditions,
+		);
+		return;
+	}
+
+	await player.sign(
+		p,
+		tid,
+		{ amount: offer.amount, exp: offer.exp },
+		g.get("phase"),
+	);
+	await idb.cache.players.put(p);
+	await team.rosterAutoSort(tid);
+	await syncCareerTeam();
+	await toUI("realtimeUpdate", [["playerMovement"]]);
 };
 
 // Priorities in contract negotiations - these are the mood traits used by the game when players pick teams
@@ -510,6 +665,7 @@ const requestTrade = async (pid: number, conditions: Conditions) => {
 		}
 
 		await processTrade(result, undefined);
+		await syncCareerTeam();
 		await toUI("realtimeUpdate", [["playerMovement"]]);
 		return true;
 	}
@@ -635,7 +791,9 @@ const career = {
 	setFocus,
 	setNoRetire,
 	setPauseTypes,
+	setChooseTeam,
 	setPriorities,
+	signWithTeam,
 	sim,
 };
 

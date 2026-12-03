@@ -925,6 +925,7 @@ export type LogEventType =
 	| "playerFeat"
 	| "playoffs"
 	| "reSigned"
+	| "careerFreeAgent"
 	| "refuseToSign"
 	| "release"
 	| "retired"
@@ -1398,6 +1399,8 @@ export type PlayerCareerSettings = {
 	focus?: CareerTrainingFocus;
 	// Keep playing instead of retiring, as long as he is still good enough
 	noRetire?: boolean;
+	// In free agency, the user picks the team from the offers instead of the AI. Undefined means true.
+	chooseTeam?: boolean;
 	// Dynasty - 1 for the first player, 2 for his son, etc
 	generation?: number;
 	// Random things that happened during development, shown on the career page
