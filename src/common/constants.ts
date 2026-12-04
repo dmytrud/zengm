@@ -295,6 +295,8 @@ export const REAL_PLAYERS_INFO = bySport({
 	},
 	football: undefined,
 	hockey: undefined,
+	// No real players data for the moba variant
+	moba: undefined,
 });
 
 export const WEBSITE_PLAY = bySport({

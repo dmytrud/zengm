@@ -11,6 +11,15 @@ pnpm install
 SPORT=moba pnpm run dev
 ```
 
+On Windows PowerShell:
+
+```
+$env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"
+pnpm install
+$env:SPORT = "moba"
+pnpm run dev
+```
+
 Then open http://localhost:3000. MOBA GM leagues are stored in separate IndexedDB databases (`moba-meta`, `moba-league<lid>`), so they don't mix with Basketball GM leagues on the same localhost.
 
 ## How it works
