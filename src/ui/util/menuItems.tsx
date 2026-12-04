@@ -172,24 +172,18 @@ export const menuItems: (MenuItemLink | MenuItemHeader)[] = [
 				path: ["standings"],
 				text: "Standings",
 			},
-			__MOBA
-				? {
-						type: "link",
-						active: (pageID) =>
-							pageID === "tournaments" || pageID === "tournament",
-						league: true,
-						commandPalette: true,
-						path: ["tournaments"],
-						text: "Tournaments",
-					}
-				: {
-						type: "link",
-						active: (pageID) => pageID === "playoffs",
-						league: true,
-						commandPalette: true,
-						path: ["playoffs"],
-						text: "Playoffs",
-					},
+			...(__MOBA
+				? []
+				: [
+						{
+							type: "link",
+							active: (pageID) => pageID === "playoffs",
+							league: true,
+							commandPalette: true,
+							path: ["playoffs"],
+							text: "Playoffs",
+						} satisfies MenuItemLink,
+					]),
 			{
 				type: "link",
 				active: (pageID) => pageID === "dailySchedule",
@@ -287,6 +281,43 @@ export const menuItems: (MenuItemLink | MenuItemHeader)[] = [
 			},
 		],
 	},
+	...(__MOBA
+		? [
+				{
+					type: "header",
+					long: "Tournaments",
+					short: "Tm",
+					league: true,
+					commandPalette: true,
+					children: [
+						{
+							type: "link",
+							active: (pageID) => pageID === "tournament",
+							league: true,
+							commandPalette: true,
+							path: ["tournament"],
+							text: "Current Tournament",
+						},
+						{
+							type: "link",
+							active: (pageID) => pageID === "tournaments",
+							league: true,
+							commandPalette: true,
+							path: ["tournaments"],
+							text: "Calendar",
+						},
+						{
+							type: "link",
+							active: (pageID) => pageID === "worldRanking",
+							league: true,
+							commandPalette: true,
+							path: ["world_ranking"],
+							text: "World Ranking",
+						},
+					],
+				} satisfies MenuItemHeader,
+			]
+		: []),
 	{
 		type: "header",
 		long: "Team",

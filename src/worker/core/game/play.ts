@@ -372,7 +372,8 @@ const playDays = async (
 				await freeAgents.decreaseDemands();
 				await freeAgents.autoSign();
 			}
-			if (phase === PHASE.REGULAR_SEASON) {
+			// In moba, trades between AI teams would mess up the one player per position rosters
+			if (phase === PHASE.REGULAR_SEASON && !__MOBA) {
 				await trade.betweenAiTeams();
 			}
 		}

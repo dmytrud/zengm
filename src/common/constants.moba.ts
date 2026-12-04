@@ -302,3 +302,24 @@ export const DEFAULT_TEAM_ABBREVS_BY_DID = [
 	["BEI", "SEL", "TOK", "TPE"],
 	["CAI", "DEL", "JNB", "LAG", "RYD", "THR", "TLV"],
 ];
+
+// A moba roster is exactly one player at each position. Positions nobody on the roster plays, and players at a position someone better already plays (lowest value first).
+export const getMobaRosterNeeds = <
+	T extends { ratings: { pos: string }[]; value: number },
+>(
+	players: T[],
+) => {
+	const byPos = new Map<string, T[]>();
+	for (const p of players) {
+		const pos = p.ratings.at(-1)!.pos;
+		byPos.set(pos, [...(byPos.get(pos) ?? []), p]);
+	}
+	const missing = POSITIONS.filter((pos) => !byPos.has(pos));
+	const extra: T[] = [];
+	for (const group of byPos.values()) {
+		group.sort((a, b) => b.value - a.value);
+		extra.push(...group.slice(1));
+	}
+	extra.sort((a, b) => a.value - b.value);
+	return { missing, extra };
+};

@@ -1,4 +1,9 @@
-import { PLAYER, POSITION_COUNTS } from "../../../common/constants.ts";
+import {
+	PLAYER,
+	POSITION_COUNTS,
+	POSITIONS,
+} from "../../../common/constants.ts";
+import { getMobaRosterNeeds } from "../../../common/constants.moba.ts";
 import { player, freeAgents } from "../index.ts";
 import rosterAutoSort from "./rosterAutoSort.ts";
 import { idb } from "../../db/index.ts";
@@ -134,7 +139,67 @@ const checkRosterSizes = async (
 	const releasedPIDs: number[] = [];
 
 	const checkRosterSize = async (tid: number, userTeamAndActive: boolean) => {
-		const players = await idb.cache.players.indexGetAll("playersByTid", tid);
+		let players = await idb.cache.players.indexGetAll("playersByTid", tid);
+
+		// Moba rosters need one player at each position
+		if (__MOBA) {
+			const { missing, extra } = getMobaRosterNeeds(players);
+			if (userTeamAndActive) {
+				if (
+					(missing.length > 0 || extra.length > 0) &&
+					players.length >= g.get("minRosterSize") &&
+					players.length <= g.get("maxRosterSize")
+				) {
+					userTeamSizeError = `Your team needs exactly one player at each position (${POSITIONS.join(
+						", ",
+					)}). ${
+						missing.length > 0 ? `Nobody plays ${missing.join(", ")}. ` : ""
+					}Fix it with <a href="${helpers.leagueUrl([
+						"free_agents",
+					])}">free agency</a>, <a href="${helpers.leagueUrl([
+						"trade",
+					])}">trades</a> or by <a href="${helpers.leagueUrl([
+						"roster",
+					])}">releasing players</a> before continuing.`;
+					return;
+				}
+			} else {
+				// Release extra players at doubled positions, then sign players at the missing positions
+				for (const p of extra) {
+					await player.release(p, false);
+					releasedPIDs.push(p.pid);
+				}
+				const freeAgentsList = (
+					await idb.cache.players.indexGetAll("playersByTid", PLAYER.FREE_AGENT)
+				).sort((a, b) => b.value - a.value);
+				for (const pos of missing) {
+					let p = freeAgentsList.find(
+						(p2) =>
+							last(p2.ratings).pos === pos &&
+							getContractDemand(p2).amount <= g.get("minContract") * 2,
+					);
+					if (!p) {
+						for (let i = 0; i < 100; i++) {
+							const p2 = await player.genRandomFreeAgent();
+							if (last(p2.ratings).pos === pos || i === 99) {
+								p = p2;
+								break;
+							}
+						}
+					}
+					if (p) {
+						const index = freeAgentsList.indexOf(p);
+						if (index >= 0) {
+							freeAgentsList.splice(index, 1);
+						}
+						await player.sign(p, tid, getContractDemand(p), g.get("phase"));
+						await idb.cache.players.put(p);
+					}
+				}
+				players = await idb.cache.players.indexGetAll("playersByTid", tid);
+			}
+		}
+
 		let numPlayersOnRoster = players.length;
 
 		if (numPlayersOnRoster > g.get("maxRosterSize")) {

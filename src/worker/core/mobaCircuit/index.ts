@@ -6,10 +6,17 @@ import {
 	circuitOver,
 	createCircuit,
 	getTournament,
-	rankTeams,
 	recordResults,
 	scheduleDay,
 } from "../../../common/mobaCircuit/circuit.ts";
+import {
+	addMissingTeams,
+	addTournament,
+	createRanking,
+	type MobaRanking,
+	updateForm,
+	updateRanking,
+} from "../../../common/mobaCircuit/ranking.ts";
 import type {
 	MobaCircuit,
 	Tournament,
@@ -47,6 +54,15 @@ export const getCircuitForSeason = async (season: number) => {
 const saveCircuit = async (circuit: MobaCircuit) => {
 	await idb.cache.gameAttributes.put({ key: "mobaCircuit", value: circuit });
 	g.setWithoutSavingToDB("mobaCircuit", circuit);
+};
+
+// World ranking, kept over all seasons
+export const getRanking = (): MobaRanking | undefined =>
+	Object.hasOwn(g, "mobaRanking") ? g.get("mobaRanking") : undefined;
+
+const saveRanking = async (ranking: MobaRanking) => {
+	await idb.cache.gameAttributes.put({ key: "mobaRanking", value: ranking });
+	g.setWithoutSavingToDB("mobaRanking", ranking);
 };
 
 const teamLink = (tid: number) => {
@@ -90,14 +106,25 @@ const getSeedOrder = async () => {
 		.sort((a, b) => ovrs.get(b)! - ovrs.get(a)!);
 	const ovrRank = new Map(byOvr.map((tid, i) => [tid, i]));
 
-	const previous = getCircuit();
-	if (!previous || previous.season !== g.get("season") - 1) {
-		return byOvr;
+	// The world ranking starts from team strength, then follows results
+	let ranking = getRanking();
+	if (!ranking) {
+		ranking = createRanking(
+			teams.map((t) => ({ tid: t.tid, strength: ovrs.get(t.tid)! })),
+		);
 	}
+	addMissingTeams(
+		ranking,
+		teams.map((t) => t.tid),
+	);
+	const activeTids = new Set(teams.map((t) => t.tid));
+	ranking.teams = ranking.teams.filter((row) => activeTids.has(row.tid));
+	await saveRanking(ranking);
 
-	const previousRank = new Map(rankTeams(previous).map((tid, i) => [tid, i]));
+	// Mostly the world ranking, but rosters change in the offseason
+	const rankingRank = new Map(ranking.teams.map((row, i) => [row.tid, i]));
 	const score = (tid: number) =>
-		0.6 * (previousRank.get(tid) ?? teams.length) + 0.4 * ovrRank.get(tid)!;
+		0.7 * (rankingRank.get(tid) ?? teams.length) + 0.3 * ovrRank.get(tid)!;
 	return byOvr.toSorted((a, b) => score(a) - score(b));
 };
 
@@ -256,6 +283,15 @@ const processEvents = async (
 			const t = getTournament(circuit, event.tournamentId);
 			await awardPrizes(t);
 
+			const ranking = getRanking();
+			if (ranking) {
+				const maxPrizePool = Math.max(
+					...circuit.tournaments.map((t2) => t2.prizePool),
+				);
+				addTournament(ranking, t, circuit.season, maxPrizePool);
+				await saveRanking(ranking);
+			}
+
 			const winner = t.placements[0]?.tid;
 			const userPlacement = t.placements.find((p) => p.tid === userTid);
 			if (winner !== undefined && t.kind !== "ti") {
@@ -278,6 +314,13 @@ const processEvents = async (
 			}
 		} else if (event.type === "slotDone") {
 			await payday(1 / circuit.slots.length);
+
+			const ranking = getRanking();
+			if (ranking) {
+				ranking.globalSlot += 1;
+				updateRanking(ranking);
+				await saveRanking(ranking);
+			}
 
 			// "Until end of tournament" in the play menu
 			if (local.mobaPlayingUntilEndOfTournament) {
@@ -343,15 +386,25 @@ const afterGames = async (results: GameResults[], conditions: Conditions) => {
 		return;
 	}
 
-	recordResults(
-		circuit,
-		results.map((result) => {
-			const tids: [number, number] = [result.team[0].id, result.team[1].id];
-			const winnerTid =
-				result.team[0].stat.pts >= result.team[1].stat.pts ? tids[0] : tids[1];
-			return { tids, winnerTid };
-		}),
-	);
+	const maps = results.map((result) => {
+		const tids: [number, number] = [result.team[0].id, result.team[1].id];
+		const winnerTid =
+			result.team[0].stat.pts >= result.team[1].stat.pts ? tids[0] : tids[1];
+		return { tids, winnerTid };
+	});
+	recordResults(circuit, maps);
+
+	const ranking = getRanking();
+	if (ranking) {
+		for (const map of maps) {
+			updateForm(
+				ranking,
+				map.winnerTid,
+				map.tids[0] === map.winnerTid ? map.tids[1] : map.tids[0],
+			);
+		}
+		await saveRanking(ranking);
+	}
 
 	const schedule = await idb.cache.schedule.getAll();
 	if (schedule.length > 0) {
@@ -401,6 +454,7 @@ export default {
 	archiveSeason,
 	getChampion,
 	getCircuitForSeason,
+	getRanking,
 	isActive,
 	startSeason,
 };

@@ -109,3 +109,4 @@ export { default as upcomingFreeAgents } from "./upcomingFreeAgents.ts";
 export { default as watchList } from "./watchList.ts";
 export { default as tournament } from "./tournament.ts";
 export { default as tournaments } from "./tournaments.ts";
+export { default as worldRanking } from "./worldRanking.ts";

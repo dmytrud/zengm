@@ -102,7 +102,7 @@ const Tournaments = ({ circuit, season }: View<"tournaments">) => {
 			) : null}
 
 			<div className="row">
-				<div className="col-xl-8">
+				<div className="col-xxl-8">
 					<h2>Calendar</h2>
 					<p className="text-body-secondary">
 						Each period has a tier 1 event
@@ -176,7 +176,7 @@ const Tournaments = ({ circuit, season }: View<"tournaments">) => {
 						</table>
 					</div>
 				</div>
-				<div className="col-xl-4">
+				<div className="col-xxl-4">
 					<h2>Circuit points</h2>
 					<div className="table-responsive">
 						<table className="table table-sm table-striped table-hover">

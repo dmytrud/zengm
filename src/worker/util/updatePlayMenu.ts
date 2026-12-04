@@ -60,7 +60,7 @@ const updatePlayMenu = async () => {
 			keyboardShortcut: "secondary",
 		},
 		untilEndOfTournament: {
-			label: "Until end of current events",
+			label: "Until next tournament",
 		},
 		untilEndOfRound: {
 			label: "Until end of round",

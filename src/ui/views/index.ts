@@ -118,3 +118,4 @@ export { default as Upgrade65 } from "./Upgrade65.tsx";
 export { default as WatchList } from "./WatchList.tsx";
 export { default as Tournament } from "./Tournament.tsx";
 export { default as Tournaments } from "./Tournaments.tsx";
+export { default as WorldRanking } from "./WorldRanking.tsx";

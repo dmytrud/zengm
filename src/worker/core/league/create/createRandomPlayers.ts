@@ -249,6 +249,7 @@ export const createRandomPlayers = async ({
 		const p = keptPlayers[i]!;
 
 		if (
+			!__MOBA &&
 			p.draft.tid >= 0 &&
 			Math.random() < probStillOnDraftTeam(p) &&
 			numPlayersByTid[p.draft.tid]! < numPlayerPerTeam

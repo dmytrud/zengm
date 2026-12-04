@@ -5,6 +5,7 @@ import { getTeamOvrDiffs } from "../draft/runPicks.ts";
 import { last, orderBy } from "../../../common/utils.ts";
 import { bySport } from "../../../common/sportFunctions.ts";
 import { getContractDemand } from "../contract/index.ts";
+import { getMobaRosterNeeds } from "../../../common/constants.moba.ts";
 
 // In some sports, extra check for certain important rare positions in case the only one was traded away. These should only be positions with weird unique skills, where you can't replace them easily with another position. Value is the number of players that should be at each position.
 export const KEY_POSITIONS_NEEDED = bySport<Record<string, number> | undefined>(
@@ -29,6 +30,26 @@ const getBest = <T extends PlayerWithoutKey>(
 	const salaryCap = g.get("salaryCap");
 	const salaryCapType = g.get("salaryCapType");
 	const numActiveTeams = g.get("numActiveTeams");
+
+	// In moba, only sign players at positions nobody on the roster plays
+	if (__MOBA) {
+		const { missing } = getMobaRosterNeeds(playersOnRoster);
+		for (const p of playersAvailable) {
+			if (!(missing as string[]).includes(last(p.ratings).pos)) {
+				continue;
+			}
+			const { amount } = getContractDemand(p);
+			if (
+				payroll === undefined ||
+				salaryCapType === "none" ||
+				amount + payroll <= salaryCap ||
+				amount <= minContract
+			) {
+				return p;
+			}
+		}
+		return;
+	}
 
 	let playersSorted: T[];
 	if (DRAFT_BY_TEAM_OVR) {

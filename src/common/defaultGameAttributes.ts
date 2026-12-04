@@ -909,7 +909,8 @@ export const mobaOverrides: Partial<GameAttributesLeagueWithHistory> =
 				numDraftRounds: 1,
 				draftAges: [17, 20],
 				minRosterSize: 5,
-				maxRosterSize: 8,
+				// Exactly 5 players, one at each position
+				maxRosterSize: 5,
 				numPlayersOnCourt: 5,
 				// Esports players rarely get hurt
 				injuryRate: 0.25 / 10 / 200 / 10,

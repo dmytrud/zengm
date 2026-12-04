@@ -2,6 +2,27 @@ import { g } from "../util/index.ts";
 import { defineView } from "../util/defineView.ts";
 import { validateSeason } from "../util/processInputs.ts";
 import { mobaCircuit } from "../core/index.ts";
+import {
+	currentTournamentOfTeam,
+	getTournament,
+} from "../../common/mobaCircuit/circuit.ts";
+import type {
+	MobaCircuit,
+	Tournament,
+} from "../../common/mobaCircuit/types.ts";
+
+// The user's team's event if they are in one, otherwise the biggest event being played, otherwise the last one played
+const findCurrentTournament = (circuit: MobaCircuit) => {
+	const userTournament = currentTournamentOfTeam(circuit, g.get("userTid"));
+	if (userTournament) {
+		return userTournament;
+	}
+	const slot = circuit.slots[circuit.currentSlot];
+	if (slot && slot.length > 0) {
+		return getTournament(circuit, slot[0]!);
+	}
+	return circuit.tournaments.findLast((t) => t.status === "done");
+};
 
 export default defineView({
 	id: "tournament",
@@ -9,7 +30,8 @@ export default defineView({
 		const id = Number.parseInt(params.id ?? "");
 		return {
 			season: validateSeason(params.season),
-			id: Number.isNaN(id) ? 0 : id,
+			// No id means the tournament being played now
+			id: Number.isNaN(id) ? undefined : id,
 		};
 	},
 	load: async ({ inputs, updateEvents, prevInputs }) => {
@@ -21,7 +43,14 @@ export default defineView({
 			inputs.id !== prevInputs?.id
 		) {
 			const circuit = await mobaCircuit.getCircuitForSeason(inputs.season);
-			const tournament = circuit?.tournaments.find((t) => t.id === inputs.id);
+			let tournament: Tournament | undefined;
+			if (circuit) {
+				if (inputs.id === undefined) {
+					tournament = findCurrentTournament(circuit);
+				} else {
+					tournament = circuit.tournaments.find((t) => t.id === inputs.id);
+				}
+			}
 
 			return {
 				season: inputs.season,

@@ -2,6 +2,7 @@ import * as z from "zod";
 import type { IsExact } from "conditional-type-checks";
 import type { FaceConfig } from "facesjs";
 import type { MobaCircuit } from "./mobaCircuit/types.ts";
+import type { MobaRanking } from "./mobaCircuit/ranking.ts";
 import type { ReactNode } from "react";
 import type * as views from "../worker/views/index.ts";
 
@@ -685,6 +686,7 @@ export type GameAttributesLeague = {
 	maxRosterSize: number;
 	// Only in moba: the tournament circuit of the current season
 	mobaCircuit?: MobaCircuit;
+	mobaRanking?: MobaRanking;
 	minContract: number;
 	minContractLength: number;
 	minPayroll: number;
