@@ -10,6 +10,7 @@ import { newLeagueGodModeLimits } from "../util/newLeagueGodModeLimits.ts";
 import { getNewLeagueLid } from "../util/getNewLeagueLid.ts";
 import { defaultGameAttributes } from "../../common/defaultGameAttributes.ts";
 import type { RouteParams } from "../../ui/router/types.ts";
+import { REAL_PLAYERS_INFO } from "../../common/constants.ts";
 import { getMetaAttribute } from "../db/metaAttributes.ts";
 
 const processInputs = (params: RouteParams<"newLeague">) => {
@@ -28,6 +29,11 @@ const processInputs = (params: RouteParams<"newLeague">) => {
 		if (Number.isNaN(lid)) {
 			lid = undefined;
 		}
+		type = "custom";
+	}
+
+	// These league types all depend on real players data, which some sports (like the moba variant) don't have, so fall back to a normal new league rather than crashing
+	if (!REAL_PLAYERS_INFO && type !== "custom") {
 		type = "custom";
 	}
 
