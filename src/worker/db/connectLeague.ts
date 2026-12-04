@@ -1768,7 +1768,7 @@ const migrate = async ({
 
 const connectLeague = (lid: number) =>
 	connectIndexedDB<LeagueDB>({
-		name: `league${lid}`,
+		name: __MOBA ? `moba-league${lid}` : `league${lid}`,
 		version: LEAGUE_DATABASE_VERSION,
 		lid,
 		create,

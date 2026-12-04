@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { BuildOptions } from "rolldown";
 import { getRolldownTarget } from "./browserslist.ts";
-import { type Sport } from "./getSport.ts";
+import { getBaseSport, type Sport } from "./getSport.ts";
 import { jsonUrlsDefine, type JsonHashes } from "./jsonUrls.ts";
 // @ts-expect-error
 import blacklist from "rollup-plugin-blacklist";
@@ -83,7 +83,8 @@ export const rolldownConfig = (
 		transform: {
 			define: {
 				__NODE_ENV: JSON.stringify(envOptions.nodeEnv),
-				__SPORT: JSON.stringify(sport),
+				__SPORT: JSON.stringify(getBaseSport(sport)),
+				__MOBA: JSON.stringify(sport === "moba"),
 				...jsonUrlsDefine(
 					envOptions.nodeEnv === "production"
 						? envOptions.jsonHashes

@@ -5,6 +5,7 @@ export const bySport = <T>(
 				basketball: T;
 				football: T;
 				hockey: T;
+				moba?: T;
 				default?: T;
 		  }
 		| {
@@ -12,9 +13,14 @@ export const bySport = <T>(
 				basketball?: T;
 				football?: T;
 				hockey?: T;
+				moba?: T;
 				default: T;
 		  },
 ): T => {
+	if (__MOBA && Object.hasOwn(object, "moba")) {
+		return (object as any).moba;
+	}
+
 	const sport = __SPORT;
 	if (Object.hasOwn(object, sport)) {
 		// https://github.com/microsoft/TypeScript/issues/21732

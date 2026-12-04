@@ -66,6 +66,8 @@ declare global {
 
 	const __NODE_ENV: "development" | "production" | "test";
 	const __SPORT: "basketball" | "football" | "baseball" | "hockey";
+	// True when building the MOBA esports variant, which is built on top of the basketball code (so __SPORT is "basketball")
+	const __MOBA: boolean;
 	const __JSON_URLS: {
 		names: string;
 		namesFemale: string;

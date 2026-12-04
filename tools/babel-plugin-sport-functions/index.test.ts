@@ -6,12 +6,16 @@ import { babelPluginSportFunctionsFactory } from "./index.ts";
 const babelPluginSportFunctions =
 	babelPluginSportFunctionsFactory("basketball");
 
-const compare = (input: string, output: string) => {
+const compare = (
+	input: string,
+	output: string,
+	plugin = babelPluginSportFunctions,
+) => {
 	const compiled = transformSync(input, {
 		babelrc: false,
 		configFile: false,
 		// Same as tools/lib/rolldownPlugins/sportFunctions.ts, where TypeScript syntax is still present
-		plugins: [babelPluginSyntaxTypescript, babelPluginSportFunctions],
+		plugins: [babelPluginSyntaxTypescript, plugin],
 	})!.code;
 	assert.strictEqual(compiled, output);
 };
@@ -75,6 +79,29 @@ describe("bySport", () => {
   football: ["c"],
 });`,
 			`const whatever = ["a", "b"];`,
+		);
+	});
+
+	test("moba should use moba property if present", () => {
+		compare(
+			`const whatever = bySport({
+  basketball: "basketball thing",
+  moba: "moba thing",
+  default: "default thing",
+});`,
+			`const whatever = "moba thing";`,
+			babelPluginSportFunctionsFactory("moba"),
+		);
+	});
+
+	test("moba should fall back to basketball before default", () => {
+		compare(
+			`const whatever = bySport({
+  basketball: "basketball thing",
+  default: "default thing",
+});`,
+			`const whatever = "basketball thing";`,
+			babelPluginSportFunctionsFactory("moba"),
 		);
 	});
 });

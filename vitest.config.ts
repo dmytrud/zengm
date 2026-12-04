@@ -3,7 +3,7 @@ import {
 	defineConfig,
 	type TestProjectInlineConfiguration,
 } from "vitest/config";
-import type { Sport } from "./tools/lib/getSport.ts";
+import { getBaseSport, type Sport } from "./tools/lib/getSport.ts";
 import type { ProjectConfig } from "vitest/node";
 import { playwright } from "@vitest/browser-playwright";
 import { jsonUrlsDefine } from "./tools/lib/jsonUrls.ts";
@@ -20,7 +20,8 @@ const makeProject = (
 	return {
 		define: {
 			__NODE_ENV: JSON.stringify("test"),
-			__SPORT: JSON.stringify(sport),
+			__SPORT: JSON.stringify(getBaseSport(sport)),
+			__MOBA: JSON.stringify(sport === "moba"),
 			...jsonUrlsDefine(),
 		},
 		plugins: [

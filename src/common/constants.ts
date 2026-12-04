@@ -262,6 +262,7 @@ export const GAME_NAME = bySport({
 	basketball: "Basketball GM",
 	football: "Football GM",
 	hockey: "ZenGM Hockey",
+	moba: "MOBA GM",
 });
 
 export const SUBREDDIT_NAME = bySport({

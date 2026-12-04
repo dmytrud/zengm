@@ -1,7 +1,7 @@
 // https://github.com/babel/babel/issues/10637#issuecomment-882101248
 import type * as BabelCoreNamespace from "@babel/core";
 import type { PluginAPI, PluginObject } from "@babel/core";
-import type { Sport } from "../lib/getSport.ts";
+import { getBaseSport, type Sport } from "../lib/getSport.ts";
 
 type ObjectProperty = BabelCoreNamespace.types.ObjectProperty;
 
@@ -92,8 +92,11 @@ export const babelPluginSportFunctionsFactory =
 								propertiesByKey[getObjectKey(property)] = property;
 							}
 
+							// Variants like moba fall back to their base sport, before default
 							const value =
-								propertiesByKey[sport]?.value ?? propertiesByKey.default?.value;
+								propertiesByKey[sport]?.value ??
+								propertiesByKey[getBaseSport(sport)]?.value ??
+								propertiesByKey.default?.value;
 
 							if (value === undefined) {
 								throw new Error(`Missing sport (${sport}) and default`);

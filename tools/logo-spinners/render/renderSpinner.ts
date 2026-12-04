@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { LOGO_SPINNERS } from "./constants.ts";
-import type { Sport } from "../../lib/getSport.ts";
+import type { BaseSport as Sport } from "../../lib/getSport.ts";
 
 // Avoid floating point noise like 756.7890000000001 in the output
 const r3 = (v: number) => Math.round(v * 1000) / 1000;

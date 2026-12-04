@@ -100,6 +100,7 @@ export default defineConfig(
 				...globals.browser,
 				__NODE_ENV: "readonly",
 				__SPORT: "readonly",
+				__MOBA: "readonly",
 
 				// This is needed for no-undef
 				AlgorithmIdentifier: false,
@@ -127,6 +128,7 @@ export default defineConfig(
 				...globals.sharedWorker,
 				__NODE_ENV: "readonly",
 				__SPORT: "readonly",
+				__MOBA: "readonly",
 				__JSON_URLS: "readonly",
 
 				// This is needed for no-undef
@@ -146,6 +148,7 @@ export default defineConfig(
 				...commonGlobals,
 				__NODE_ENV: "readonly",
 				__SPORT: "readonly",
+				__MOBA: "readonly",
 
 				// This is needed for no-undef
 				HTMLLinkElement: false,

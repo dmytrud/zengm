@@ -1,4 +1,4 @@
-import { type Sport } from "./getSport.ts";
+import { getBaseSport, type Sport } from "./getSport.ts";
 
 export const bySport = <T>(
 	sport: Sport,
@@ -8,6 +8,7 @@ export const bySport = <T>(
 				basketball: T;
 				football: T;
 				hockey: T;
+				moba?: T;
 				default?: T;
 		  }
 		| {
@@ -15,11 +16,18 @@ export const bySport = <T>(
 				basketball?: T;
 				football?: T;
 				hockey?: T;
+				moba?: T;
 				default: T;
 		  },
 ): T => {
 	if (Object.hasOwn(object, sport)) {
 		return (object as any)[sport];
+	}
+
+	// Variants like moba fall back to their base sport
+	const baseSport = getBaseSport(sport);
+	if (Object.hasOwn(object, baseSport)) {
+		return (object as any)[baseSport];
 	}
 
 	if (Object.hasOwn(object, "default")) {

@@ -118,7 +118,7 @@ const migrate = async ({
 
 const connectMeta = () =>
 	connectIndexedDB<MetaDB>({
-		name: "meta",
+		name: __MOBA ? "moba-meta" : "meta",
 		version: 9,
 		lid: -1,
 		create,

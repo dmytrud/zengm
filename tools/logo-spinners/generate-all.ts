@@ -1,5 +1,5 @@
 import { getLogoSpinnerUrl } from "../../common/logoSpinners.ts";
-import { SPORTS, type Sport } from "../lib/getSport.ts";
+import { BASE_SPORTS, type BaseSport as Sport } from "../lib/getSport.ts";
 import * as render from "./render/index.ts";
 import type { SpinnerOptions } from "./render/renderSpinner.ts";
 
@@ -70,6 +70,6 @@ const renderSport = async <S extends Sport>(sport: S) => {
 	});
 };
 
-for (const sport of SPORTS) {
+for (const sport of BASE_SPORTS) {
 	await renderSport(sport);
 }

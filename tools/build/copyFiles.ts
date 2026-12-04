@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { type Sport } from "../lib/getSport.ts";
+import { getBaseSport, type Sport } from "../lib/getSport.ts";
 
 export const copyFiles = async (
 	sport: Sport,
@@ -21,6 +21,7 @@ export const copyFiles = async (
 		"basketball",
 		"football",
 		"hockey",
+		"moba",
 
 		// Handled by buildCss
 		"css",
@@ -75,10 +76,22 @@ export const copyFiles = async (
 		);
 	}
 
-	await fs.cp(`public/${sport}`, "build", {
-		filter: (filename) => !signal?.aborted && !filename.includes(".gitignore"),
-		recursive: true,
-	});
+	// Variants like moba start from their base sport's files, and then can override some of them
+	const publicFolders = [`public/${getBaseSport(sport)}`];
+	if (sport !== getBaseSport(sport)) {
+		publicFolders.push(`public/${sport}`);
+	}
+	for (const folder of publicFolders) {
+		await fs.cp(folder, "build", {
+			filter: (filename) =>
+				!signal?.aborted && !filename.includes(".gitignore"),
+			recursive: true,
+		});
+
+		if (signal?.aborted) {
+			return;
+		}
+	}
 
 	if (signal?.aborted) {
 		return;

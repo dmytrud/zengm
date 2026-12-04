@@ -3,7 +3,7 @@ import path from "node:path";
 import { minify } from "html-minifier-terser";
 import { type ReplaceInfo } from "./replace.ts";
 import { bySport } from "../lib/bySport.ts";
-import type { Sport } from "../lib/getSport.ts";
+import { getBaseSport, type Sport } from "../lib/getSport.ts";
 import { LOGO_SPINNERS } from "../logo-spinners/render/constants.ts";
 
 const genModulepreloads = async (modulepreloadPaths: string[]) => {
@@ -82,11 +82,11 @@ export const buildIndexHtml = async ({
 		},
 		{
 			searchValue: "LOGO_SPINNER_FRAMES",
-			replaceValue: String(LOGO_SPINNERS[sport].frames),
+			replaceValue: String(LOGO_SPINNERS[getBaseSport(sport)].frames),
 		},
 		{
 			searchValue: "LOGO_SPINNER_DURATION",
-			replaceValue: `${LOGO_SPINNERS[sport].duration}s`,
+			replaceValue: `${LOGO_SPINNERS[getBaseSport(sport)].duration}s`,
 		},
 		{
 			searchValue: "GOOGLE_ANALYTICS_ID",
@@ -103,6 +103,7 @@ export const buildIndexHtml = async ({
 				basketball: "Basketball GM",
 				football: "Football GM",
 				hockey: "ZenGM Hockey",
+				moba: "MOBA GM",
 			}),
 		},
 		{
@@ -112,6 +113,7 @@ export const buildIndexHtml = async ({
 				basketball: "basketball",
 				football: "football",
 				hockey: "hockey",
+				moba: "esports",
 			}),
 		},
 		{
