@@ -890,7 +890,35 @@ export const baseballOverrides: Partial<GameAttributesLeagueWithHistory> =
 			}
 		: {};
 
-if (__SPORT === "football") {
+// moba is built on top of basketball, so these are applied on top of the basketball defaults
+export const mobaOverrides: Partial<GameAttributesLeagueWithHistory> =
+	__NODE_ENV === "test" || __MOBA
+		? {
+				// Double round robin, every game is one map
+				numGames: wrapFromStart(58),
+				numGamesDiv: 8,
+				numGamesConf: 20,
+				// Playoff series are best of 3, then best of 5
+				numGamesPlayoffSeries: wrapFromStart([3, 3, 5, 5]),
+				// No draft. New players are generated every offseason and become free agents.
+				draftType: "freeAgents",
+				numSeasonsFutureDraftPicks: 0,
+				numDraftRounds: 1,
+				draftAges: [17, 20],
+				minRosterSize: 5,
+				maxRosterSize: 8,
+				numPlayersOnCourt: 5,
+				// Esports players rarely get hurt
+				injuryRate: 0.25 / 10 / 200 / 10,
+				allStarGame: -1,
+				allStarDunk: false,
+				allStarThree: false,
+			}
+		: {};
+
+if (__MOBA) {
+	Object.assign(defaultGameAttributes, mobaOverrides);
+} else if (__SPORT === "football") {
 	Object.assign(defaultGameAttributes, footballOverrides);
 } else if (__SPORT === "hockey") {
 	Object.assign(defaultGameAttributes, hockeyOverrides);

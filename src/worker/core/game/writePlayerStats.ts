@@ -201,6 +201,7 @@ const doInjury = async (
 			basketball: ["spd", "endu", "jmp"],
 			football: ["spd", "endu", "thp"],
 			hockey: ["spd", "endu"],
+			moba: ["spd", "endu", "mech"],
 		});
 		for (const rating of ratingsToNerf) {
 			(newRatings as any)[rating] = player.limitRating(

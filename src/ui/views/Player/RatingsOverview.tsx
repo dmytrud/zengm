@@ -207,6 +207,47 @@ export const RatingsOverview = ({
 				],
 			},
 		],
+		moba: [
+			{
+				Talent: [
+					{ label: "Mechanics", rating: "mech" },
+					{ label: "Reflexes", rating: "spd" },
+					{ label: "Stamina", rating: "endu" },
+				],
+			},
+			{
+				Skill: [
+					{ label: "Farming", rating: "farm" },
+					{ label: "Laning", rating: "lane" },
+					{ label: "Hero Pool", rating: "hp" },
+				],
+			},
+			{
+				"Game IQ": [
+					{
+						label: (
+							<>
+								<span className="d-md-none">Awareness</span>
+								<span className="d-none d-md-inline">Map Awareness</span>
+							</>
+						),
+						rating: "awr",
+					},
+					{
+						label: (
+							<>
+								<span className="d-md-none">Decisions</span>
+								<span className="d-none d-md-inline">Decision Making</span>
+							</>
+						),
+						rating: "dec",
+					},
+					{ label: "Teamfighting", rating: "tf" },
+					{ label: "Vision", rating: "vis" },
+					{ label: "Communication", rating: "com" },
+				],
+			},
+		],
 		football: [
 			{
 				Physical: [
@@ -479,6 +520,7 @@ export const RatingsOverview = ({
 			? ["hgt", "stre", "spd", "endu"]
 			: ["hgt", "stre", "spd"],
 		hockey: currentSeason.pos === "G" ? [] : ["hgt", "stre", "spd", "endu"],
+		moba: [],
 	});
 
 	// For non-basketball sports, only highlight ratings that are relevant to position

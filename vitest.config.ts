@@ -11,6 +11,7 @@ import { sportFunctions } from "./tools/lib/rolldownPlugins/sportFunctions.ts";
 
 const footballTests = ["**/*.football/*.test.ts", "**/*.football.test.ts"];
 const baseballTests = ["**/*.baseball/*.test.ts", "**/*.baseball.test.ts"];
+const mobaTests = ["**/*.moba/*.test.ts", "**/*.moba.test.ts"];
 
 const makeProject = (
 	sport: Sport,
@@ -81,7 +82,12 @@ export default defineConfig({
 					...configDefaults.exclude,
 					...footballTests,
 					...baseballTests,
+					...mobaTests,
 				],
+			}),
+			makeProject("moba", "node", {
+				name: "moba",
+				include: mobaTests,
 			}),
 			makeProject("football", "node", {
 				name: "football",

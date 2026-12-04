@@ -2,6 +2,7 @@ import type { SuperCol } from "./types.ts";
 import { bySport } from "./sportFunctions.ts";
 import * as constantsBaseball from "./constants.baseball.ts";
 import * as constantsBasketball from "./constants.basketball.ts";
+import * as constantsMoba from "./constants.moba.ts";
 import * as constantsFootball from "./constants.football.ts";
 import * as constantsHockey from "./constants.hockey.ts";
 import type {
@@ -122,6 +123,7 @@ export const STRIPE_PUBLISHABLE_KEY =
 export const COMPOSITE_WEIGHTS = bySport<CompositeWeights>({
 	baseball: constantsBaseball.COMPOSITE_WEIGHTS,
 	basketball: constantsBasketball.COMPOSITE_WEIGHTS,
+	moba: constantsMoba.COMPOSITE_WEIGHTS,
 	football: constantsFootball.COMPOSITE_WEIGHTS,
 	hockey: constantsHockey.COMPOSITE_WEIGHTS,
 });
@@ -163,6 +165,7 @@ export const getPlayerStatsTableStats = (
 export const RATINGS = bySport<PlayerRatingKey[]>({
 	baseball: constantsBaseball.RATINGS,
 	basketball: constantsBasketball.RATINGS,
+	moba: constantsMoba.RATINGS,
 	football: constantsFootball.RATINGS,
 	hockey: constantsHockey.RATINGS,
 });
@@ -170,6 +173,7 @@ export const RATINGS = bySport<PlayerRatingKey[]>({
 export const POSITION_COUNTS: Record<string, number> = bySport({
 	baseball: constantsBaseball.POSITION_COUNTS,
 	basketball: constantsBasketball.POSITION_COUNTS,
+	moba: constantsMoba.POSITION_COUNTS,
 	football: constantsFootball.POSITION_COUNTS,
 	hockey: constantsHockey.POSITION_COUNTS,
 });
@@ -177,6 +181,7 @@ export const POSITION_COUNTS: Record<string, number> = bySport({
 export const POSITIONS = bySport<any[]>({
 	baseball: constantsBaseball.POSITIONS,
 	basketball: constantsBasketball.POSITIONS,
+	moba: constantsMoba.POSITIONS,
 	football: constantsFootball.POSITIONS,
 	hockey: constantsHockey.POSITIONS,
 });
@@ -561,6 +566,7 @@ export const SKILLS = bySport<Record<string, string>>({
 		R: "Rebounder",
 		V: "Volume scorer",
 	},
+	moba: constantsMoba.SKILLS,
 	football: {
 		Pa: "Accurate passer",
 		Pd: "Deep passer",

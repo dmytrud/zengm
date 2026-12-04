@@ -1,5 +1,6 @@
 import type { Col } from "./types.ts";
 import { bySport } from "./sportFunctions.ts";
+import { mobaCols } from "./getCols.moba.ts";
 
 type ColTemp = Omit<Col, "title"> & {
 	title?: string;
@@ -3689,6 +3690,7 @@ const cols: {
 		sortSequence: ["desc", "asc"],
 	},
 	...sportSpecificCols,
+	...(__MOBA ? mobaCols : {}),
 };
 
 export const getCols = (

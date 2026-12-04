@@ -166,13 +166,24 @@ const develop = async (
 	if (!ratings.locked || years === 0) {
 		// Run these even for players developing 0 seasons
 		if (__SPORT === "basketball") {
+			if (__MOBA) {
+				// In moba, ovr depends on position, so position needs to be determined first. Players keep their role from season to season (like real esports players), it's only picked from ratings when a player doesn't have one yet.
+				if (typeof p.pos === "string") {
+					ratings.pos = p.pos;
+				} else if (!POSITIONS.includes(ratings.pos)) {
+					ratings.pos = pos(ratings);
+				}
+			}
+
 			ratings.ovr = ovr(ratings);
 
 			if (!skipPot) {
 				ratings.pot = await monteCarloPot({ ratings, age, srID: p.srID });
 			}
 
-			if (typeof p.pos === "string") {
+			if (__MOBA) {
+				// Already handled above
+			} else if (typeof p.pos === "string") {
 				// Must be a custom league player, let's not rock the boat
 				ratings.pos = p.pos;
 			} else {

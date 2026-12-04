@@ -397,15 +397,20 @@ export const menuItems: (MenuItemLink | MenuItemHeader)[] = [
 				path: ["saved_trades"],
 				text: "Saved Trades",
 			},
-			{
-				type: "link",
-				active: (pageID) =>
-					typeof pageID === "string" && pageID.startsWith("draft"),
-				league: true,
-				commandPalette: true,
-				path: ["draft"],
-				text: "Draft",
-			},
+			// moba has no draft, new players just show up as free agents
+			...(__MOBA
+				? []
+				: ([
+						{
+							type: "link",
+							active: (pageID) =>
+								typeof pageID === "string" && pageID.startsWith("draft"),
+							league: true,
+							commandPalette: true,
+							path: ["draft"],
+							text: "Draft",
+						},
+					] satisfies MenuItemLink[])),
 			{
 				type: "link",
 				league: true,

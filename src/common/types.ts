@@ -1468,7 +1468,8 @@ export type PlayerRatingKey =
 	| RatingKeyBaseball
 	| RatingKeyBasketball
 	| RatingKeyFootball
-	| RatingKeyHockey;
+	| RatingKeyHockey
+	| RatingKeyMoba;
 
 type PlayerRatingsPlus = Record<PlayerRatingKey, number> & {
 	abbrev: string;
@@ -2294,6 +2295,7 @@ import type {
 	RatingKey as RatingKeyHockey,
 	TeamStatAttr as TeamStatAttrHockey,
 } from "./types.hockey.ts";
+import type { RatingKey as RatingKeyMoba } from "./types.moba.ts";
 import type { REAL_DRAFT_RATINGS, TIEBREAKERS } from "./constants.ts";
 import type { TitleBarDropdown } from "../ui/components/Dropdown.tsx";
 import type { LookingForState } from "../ui/views/TradingBlock/useLookingForState.ts";

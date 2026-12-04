@@ -5,6 +5,7 @@ import genRatingsBaseball from "./genRatings.baseball.ts";
 import genRatingsBasketball from "./genRatings.basketball.ts";
 import genRatingsFootball from "./genRatings.football.ts";
 import genRatingsHockey from "./genRatings.hockey.ts";
+import genRatingsMoba from "./genRatings.moba.ts";
 import pos from "./pos.ts";
 import { bySport } from "../../../common/sportFunctions.ts";
 
@@ -17,6 +18,7 @@ const genRatings = (season: number, scoutingLevel: number) => {
 		basketball: genRatingsBasketball(season, scoutingLevel),
 		football: genRatingsFootball(season, scoutingLevel),
 		hockey: genRatingsHockey(season, scoutingLevel),
+		moba: genRatingsMoba(season, scoutingLevel),
 	});
 
 	// Should correspond to defaultGameAttributes.draftAges[0], but maybe they will diverge in the future..
@@ -25,6 +27,7 @@ const genRatings = (season: number, scoutingLevel: number) => {
 		basketball: 19,
 		football: 21,
 		hockey: 18,
+		moba: 17,
 	});
 
 	// Apply bonus/penalty based on age, to simulate extra/fewer years of development that a player should have gotten. For older players, this is bounded by an upper limit, because players stop developing eventually. You might think player.develop should be used here, at least for old players, but that would result in old players all being horrible, which is no fun.
@@ -36,6 +39,7 @@ const genRatings = (season: number, scoutingLevel: number) => {
 			basketball: 0.8,
 			football: 1,
 			hockey: 0.75,
+			moba: 0.8,
 		});
 
 		const scale = Math.round(
@@ -88,6 +92,7 @@ const genRatings = (season: number, scoutingLevel: number) => {
 				"ppw",
 				"pac",
 			],
+			moba: ["awr", "dec", "tf", "vis", "com", "hp", "farm", "lane"],
 			hockey: [
 				"stre",
 				"endu",
@@ -109,6 +114,7 @@ const genRatings = (season: number, scoutingLevel: number) => {
 			basketball: ["spd", "jmp", "drb", "pss", "reb"],
 			football: ["spd"],
 			hockey: ["spd"],
+			moba: ["mech", "spd"],
 		});
 
 		for (const rtg of rtgs) {
@@ -145,7 +151,10 @@ const genRatings = (season: number, scoutingLevel: number) => {
 	}
 	ratings.fuzz *= factor;
 
-	ratings.pos = pos(ratings);
+	// In moba, genRatings already picked the role the player was generated for
+	if (!__MOBA) {
+		ratings.pos = pos(ratings);
+	}
 
 	return {
 		heightInInches,

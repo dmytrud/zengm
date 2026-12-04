@@ -7,6 +7,7 @@ const heightToRating = (heightInInches: number) => {
 		basketball: 66, // 5'6"
 		football: 64, // 5'4"
 		hockey: 62, // 5'2"
+		moba: 60, // 5'0"
 	});
 
 	const maxHgt = bySport({
@@ -14,6 +15,7 @@ const heightToRating = (heightInInches: number) => {
 		basketball: 93, // 7'9"
 		football: 82, // 6'10"
 		hockey: 82, // 6'10"
+		moba: 80, // 6'8"
 	});
 
 	return limitRating((100 * (heightInInches - minHgt)) / (maxHgt - minHgt));

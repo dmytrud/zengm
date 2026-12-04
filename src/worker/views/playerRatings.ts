@@ -290,6 +290,7 @@ export default defineView({
 					"diq",
 					"glk",
 				],
+				moba: RATINGS,
 			} as const);
 
 			const players = addFirstNameShort(

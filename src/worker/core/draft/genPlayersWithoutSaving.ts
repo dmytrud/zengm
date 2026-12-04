@@ -55,13 +55,19 @@ const genPlayersWithoutSaving = async (
 ): Promise<PlayerWithoutKey[]> => {
 	// If user has increased the number of rounds - code below ensures excess players are scrubs.
 	// If user has decreased the number of rounds - keep number of prospects the same, more will go undrafted.
-	const normalNumPlayers = Math.round(
-		(defaultGameAttributes.numDraftRounds * g.get("numActiveTeams") * 7) / 6,
-	);
-	let baseNumPlayers = Math.max(
-		Math.round((g.get("numDraftRounds") * g.get("numActiveTeams") * 7) / 6),
-		normalNumPlayers,
-	);
+	// moba has no draft and small rosters, so only about one new player per team shows up each offseason
+	const normalNumPlayers = __MOBA
+		? g.get("numActiveTeams")
+		: Math.round(
+				(defaultGameAttributes.numDraftRounds * g.get("numActiveTeams") * 7) /
+					6,
+			);
+	let baseNumPlayers = __MOBA
+		? normalNumPlayers
+		: Math.max(
+				Math.round((g.get("numDraftRounds") * g.get("numActiveTeams") * 7) / 6),
+				normalNumPlayers,
+			);
 
 	// Based on draftAges, forceRetireAge, and forceRetireSeasons settings, check how many players we need per draft class to fill the league. KEEP IN SYNC WITH LEAGUE CREATION seasonsSimmed
 	const draftAges = g.get("draftAges");

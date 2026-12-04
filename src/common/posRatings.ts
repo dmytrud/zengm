@@ -3,6 +3,7 @@ import posRatingsFootball from "./posRatings.football.ts";
 import posRatingsHockey from "./posRatings.hockey.ts";
 import { RATINGS } from "./constants.ts";
 import { bySport } from "./sportFunctions.ts";
+import posRatingsMoba from "./posRatings.moba.ts";
 
 export const posRatings = (pos: string) => {
 	return bySport({
@@ -10,5 +11,6 @@ export const posRatings = (pos: string) => {
 		basketball: [...RATINGS],
 		football: posRatingsFootball(pos),
 		hockey: posRatingsHockey(pos),
+		moba: posRatingsMoba(pos),
 	});
 };

@@ -44,6 +44,13 @@ const rows = bySport<
 			{ Defense: ["diq", "chk", "blk", "fcf", "glk"] },
 		],
 	],
+	moba: [
+		[
+			{ Talent: ["mech", "spd", "endu", "farm"] },
+			{ Skill: ["lane", "hp", "awr", "dec"] },
+			{ "Game IQ": ["tf", "vis", "com"] },
+		],
+	],
 });
 
 const RatingsForm = ({

@@ -2,6 +2,7 @@ import developSeasonBaseball from "./developSeason.baseball.ts";
 import developSeasonBasketball from "./developSeason.basketball.ts";
 import developSeasonFootball from "./developSeason.football.ts";
 import developSeasonHockey from "./developSeason.hockey.ts";
+import developSeasonMoba from "./developSeason.moba.ts";
 import type { MinimalPlayerRatings } from "../../../common/types.ts";
 import { g, helpers } from "../../util/index.ts";
 import { RATINGS } from "../../../common/constants.ts";
@@ -24,7 +25,11 @@ export const getRealPlayerDeterminismInfo = async (
 	srID: string | undefined,
 	forPot: boolean,
 ): Promise<RealPlayerDeterminismInfo | undefined> => {
-	if (__SPORT !== "basketball" || !Object.hasOwn(g, "realPlayerDeterminism")) {
+	if (
+		__SPORT !== "basketball" ||
+		__MOBA ||
+		!Object.hasOwn(g, "realPlayerDeterminism")
+	) {
 		return;
 	}
 
@@ -73,6 +78,7 @@ export const developSeasonSync = (
 		basketball: developSeasonBasketball(ratings as any, age, coachingLevel),
 		football: developSeasonFootball(ratings as any, age, coachingLevel),
 		hockey: developSeasonHockey(ratings as any, age, coachingLevel),
+		moba: developSeasonMoba(ratings as any, age, coachingLevel),
 	});
 
 	if (!realPlayerDeterminismInfo || !groupedRatings) {
