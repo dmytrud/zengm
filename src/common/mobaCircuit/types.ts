@@ -19,16 +19,17 @@ export type Series = {
 	done: boolean;
 	// Index into tids. undefined for a draw (only possible with an even bestOf)
 	winner?: Slot;
+	// Where the winner and loser go next, if anywhere
 	winnerTo?: SeriesLink;
 	loserTo?: SeriesLink;
-	// Place given to the loser when they are eliminated by losing this series, like "3rd" or "5-8th"
+	// Final place of the loser/winner, if this series decides it, like "5-8th"
 	loserPlace?: string;
-	// Place given to the winner, only for the final
 	winnerPlace?: string;
 };
 
 export type BracketStage = {
 	type: "singleElim" | "doubleElim";
+	// Seed order, best first
 	tids: number[];
 	series: Series[];
 };
@@ -42,7 +43,6 @@ export type RoundRobinGroup = {
 export type RoundRobinStage = {
 	type: "roundRobin";
 	groups: RoundRobinGroup[];
-	// Number of teams advancing from each group
 	advancePerGroup: number;
 };
 
@@ -64,49 +64,64 @@ export type SwissStage = {
 	rounds: Series[][];
 };
 
+export type GroupStage = RoundRobinStage | GslStage | SwissStage;
+
 export type QualifierStage = {
 	type: "qualifier";
-	// Each bracket produces one team for the main event
+	// One bracket per qualifying spot, the winner of each bracket qualifies
 	brackets: BracketStage[];
 };
 
-export type Stage =
-	| BracketStage
-	| RoundRobinStage
-	| GslStage
-	| SwissStage
-	| QualifierStage;
+export type TournamentKind = "operator" | "major" | "summer" | "ti";
 
-export type TournamentKind = "major" | "summer" | "ti" | "operator";
+export type Period = "Winter" | "Spring" | "Summer" | "Autumn";
 
 export type Placement = {
 	tid: number;
+	// Like "1st" or "5-8th"
 	place: string;
+	// Best possible place, for sorting
+	rank: number;
 	points: number;
+	// Thousands of dollars
 	prize: number;
 };
+
+export type GroupFormat = "swiss" | "roundRobin" | "gsl";
+export type PlayoffFormat = "singleElim" | "doubleElim";
 
 export type Tournament = {
 	id: number;
 	name: string;
 	kind: TournamentKind;
 	tier: 1 | 2;
+	period: Period;
+	// Index of the calendar slot this tournament is played in
+	slot: number;
 	status: "upcoming" | "qualifier" | "groups" | "playoffs" | "done";
+
+	// Number of teams in the main event (group stage)
 	numTeams: number;
-	invited: number[];
-	// Teams that entered through the qualifier
-	qualified: number[];
-	qualifierTids: number[];
-	qualifierSlots: number;
-	groupFormat: "swiss" | "roundRobin" | "gsl";
-	playoffFormat: "singleElim" | "doubleElim";
+	// Number of teams that make the playoffs, numTeams / 2
 	numPlayoffTeams: number;
-	// Thousands of dollars
+	qualifierSlots: number;
+	qualifierBracketSize: number;
+	groupFormat: GroupFormat;
+	// Only for round robin groups
+	groupSize: number;
+	playoffFormat: PlayoffFormat;
+	finalBestOf: number;
+	// Thousands of dollars, already scaled to the salary cap
 	prizePool: number;
+	pointsScale: number;
+
+	// Filled in when the tournament starts
+	invited: number[];
+	qualifierTids: number[];
+	qualified: number[];
 	qualifier?: QualifierStage;
-	groups?: RoundRobinStage | GslStage | SwissStage;
+	groups?: GroupStage;
 	playoffs?: BracketStage;
-	// Teams knocked out so far, in the order they get places
 	placements: Placement[];
 };
 
@@ -119,14 +134,21 @@ export type ScheduledMap = {
 
 export type MobaCircuit = {
 	season: number;
+	// All teams in the circuit, best first, at the start of the season. Used to break ties in the points ranking.
+	seedOrder: number[];
 	tier1: number[];
 	tier2: number[];
 	// Circuit points this season, by tid
 	points: Record<number, number>;
+	// Prize money won this season, by tid, in thousands of dollars
+	prizes: Record<number, number>;
 	tournaments: Tournament[];
-	// Pairs of tournament ids that run at the same time: a tier 1 event, and a tier 2 event that starts after the tier 1 qualifier
-	slots: [number, number | null][];
+	// Calendar: tournament ids played at the same time, tier 1 event first
+	slots: number[][];
+	// Index into slots, slots.length when the circuit is over
 	currentSlot: number;
+	// Maps scheduled for the current day
 	today: ScheduledMap[];
+	// Winner of the last tournament (The International)
 	champion?: number;
 };

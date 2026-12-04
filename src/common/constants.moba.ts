@@ -1,4 +1,4 @@
-import type { CompositeWeights } from "./types.ts";
+import type { CompositeWeights, Conf, Div } from "./types.ts";
 import type { Position, RatingKey } from "./types.moba.ts";
 
 export const POSITIONS: Position[] = ["P1", "P2", "P3", "P4", "P5"];
@@ -273,4 +273,32 @@ export const MOBA_POPOVER_STATS: [string, string][] = [
 	["MP", "min"],
 	["PER", "per"],
 	["EWA", "ewa"],
+];
+
+// Esports regions instead of conferences and divisions. They don't affect the schedule, which comes from the tournament circuit.
+export const DEFAULT_CONFS: [Conf, ...Conf[]] = [
+	{ cid: 0, name: "Europe" },
+	{ cid: 1, name: "Americas" },
+	{ cid: 2, name: "Asia, Middle East and Africa" },
+];
+
+export const DEFAULT_DIVS: [Div, ...Div[]] = [
+	{ did: 0, cid: 0, name: "Western Europe" },
+	{ did: 1, cid: 0, name: "Eastern Europe" },
+	{ did: 2, cid: 1, name: "North America" },
+	{ did: 3, cid: 1, name: "South America" },
+	{ did: 4, cid: 2, name: "Southeast Asia and Oceania" },
+	{ did: 5, cid: 2, name: "East Asia" },
+	{ did: 6, cid: 2, name: "Middle East, South Asia and Africa" },
+];
+
+// 50 teams, abbrevs from teamInfos, grouped by division
+export const DEFAULT_TEAM_ABBREVS_BY_DID = [
+	["AMS", "BER", "BRU", "CPH", "LIS", "LON", "MAD", "PAR", "ROM", "STO"],
+	["ATH", "BEL", "IST", "KAU", "KYV", "MOS", "WAW"],
+	["BOS", "CHW", "LA", "LV", "MIA", "MON", "NYC", "SEA", "SF", "TOR", "VAN"],
+	["BOG", "BUE", "LIM", "MXC", "RIO", "SGO"],
+	["JKT", "MLB", "MNL", "SIN", "SYD"],
+	["BEI", "SEL", "TOK", "TPE"],
+	["CAI", "DEL", "JNB", "LAG", "RYD", "THR", "TLV"],
 ];

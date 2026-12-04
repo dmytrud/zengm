@@ -3,6 +3,7 @@ import {
 	GameSim,
 	allStar,
 	freeAgents,
+	mobaCircuit,
 	phase,
 	player,
 	season,
@@ -132,6 +133,20 @@ const playDays = async (
 					conditions,
 					gidOneGame !== undefined,
 				);
+
+				// In moba, The International was the last event of the season, so there are no playoffs to play. Auto play handles this itself.
+				if (
+					__MOBA &&
+					g.get("phase") === PHASE.PLAYOFFS &&
+					!local.autoPlayUntil
+				) {
+					await phase.newPhase(
+						PHASE.DRAFT_LOTTERY,
+						conditions,
+						gidOneGame !== undefined,
+					);
+				}
+
 				newPhaseCalled = true;
 			}
 		} else if (playoffsOver) {
@@ -208,6 +223,9 @@ const playDays = async (
 		if (g.get("phase") === PHASE.PLAYOFFS) {
 			// Update playoff series W/L
 			await updatePlayoffSeries(results, conditions);
+		} else if (__MOBA) {
+			// Record map results in the tournament circuit, and schedule the next day once this one is over
+			await mobaCircuit.afterGames(results, conditions);
 		} else {
 			// Update clinchedPlayoffs, only if there are games left in the schedule. Otherwise, this would be inaccurate (not correctly accounting for tiebreakers) and redundant (going to be called again on phase change)
 			const schedule = await season.getSchedule();

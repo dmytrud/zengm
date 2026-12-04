@@ -1,6 +1,7 @@
 import * as z from "zod";
 import type { IsExact } from "conditional-type-checks";
 import type { FaceConfig } from "facesjs";
+import type { MobaCircuit } from "./mobaCircuit/types.ts";
 import type { ReactNode } from "react";
 import type * as views from "../worker/views/index.ts";
 
@@ -682,6 +683,8 @@ export type GameAttributesLeague = {
 	maxOvertimes: number | null; // null means infinite overtimes (no ties/shootouts)
 	maxOvertimesPlayoffs: number | null; // null means infinite overtimes (no shootouts)
 	maxRosterSize: number;
+	// Only in moba: the tournament circuit of the current season
+	mobaCircuit?: MobaCircuit;
 	minContract: number;
 	minContractLength: number;
 	minPayroll: number;
@@ -2024,6 +2027,8 @@ export type Local = {
 	playerOvrStd: number;
 	playerOvrMeanStdStale: boolean;
 	playingUntilEndOfRound: boolean;
+	// Only in moba: stop the sim when the current tournaments are over
+	mobaPlayingUntilEndOfTournament?: boolean;
 	realPlayerActiveSeasons:
 		| Record<
 				string,
@@ -2094,6 +2099,9 @@ export type PlayoffSeries = {
 
 	// undefined means no play-in tournament
 	playIns?: PlayInTournament[];
+
+	// Only in moba: the tournament circuit of a finished season, archived here at the end of the season
+	mobaCircuit?: MobaCircuit;
 };
 
 export type ContractInfo = {
@@ -2398,6 +2406,8 @@ export type TeamSeasonWithoutKey = {
 		ticket: number;
 		nationalTv: number;
 		localTv: number;
+		// Only in moba: tournament prize money
+		prize?: number;
 	};
 	expenses: {
 		luxuryTax: number;

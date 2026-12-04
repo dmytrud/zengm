@@ -1,4 +1,4 @@
-import { season, team } from "../index.ts";
+import { mobaCircuit, season, team } from "../index.ts";
 import { idb } from "../../db/index.ts";
 import {
 	g,
@@ -151,7 +151,12 @@ const newPhaseRegularSeason = async (
 		active: true,
 	});
 
-	await season.setSchedule(season.newSchedule(teams));
+	if (__MOBA) {
+		// No fixed schedule, the season is a circuit of tournaments that schedules one day at a time
+		await mobaCircuit.startSeason(conditions);
+	} else {
+		await season.setSchedule(season.newSchedule(teams));
+	}
 
 	await deleteOldBoxScores();
 

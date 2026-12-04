@@ -27,6 +27,7 @@ const getLeagueLocal = (): Omit<Local, AccountKey> => ({
 	realPlayerActiveSeasons: undefined, // Since there may be different tids in different leagues
 	seasonLeaders: undefined,
 	playingUntilEndOfRound: false,
+	mobaPlayingUntilEndOfTournament: false,
 	statusText: "Idle",
 	unviewedSeasonSummary: false, // Set to true when a live game sim of the final game prevents an automatic redirect to the season summary page
 });

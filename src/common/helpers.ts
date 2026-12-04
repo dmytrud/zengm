@@ -11,7 +11,8 @@ import type {
 } from "./types.ts";
 import getTeamInfos from "./getTeamInfos.ts";
 import { formatDecimal } from "./formatDecimal.ts";
-import { PHASE } from "./constants.ts";
+import { DEFAULT_DIVS, PHASE } from "./constants.ts";
+import { DEFAULT_TEAM_ABBREVS_BY_DID } from "./constants.moba.ts";
 import { orderBy } from "./utils.ts";
 import type { LeagueUrlParts } from "../ui/router/types.ts";
 
@@ -116,7 +117,19 @@ const gameScoreBaseball = (
 
 const getTeamsDefault = (): TeamBasic[] => {
 	let teams: TeamBasic[];
-	if (__SPORT === "baseball") {
+	if (__MOBA) {
+		const cidByDid = new Map(DEFAULT_DIVS.map((div) => [div.did, div.cid]));
+		teams = getTeamInfos(
+			DEFAULT_TEAM_ABBREVS_BY_DID.flatMap((abbrevs, did) =>
+				abbrevs.map((abbrev) => ({
+					tid: 0,
+					cid: cidByDid.get(did)!,
+					did,
+					abbrev,
+				})),
+			).map((t, tid) => ({ ...t, tid })),
+		);
+	} else if (__SPORT === "baseball") {
 		teams = getTeamInfos([
 			{
 				tid: 0,

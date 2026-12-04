@@ -99,7 +99,8 @@ const writeTeamStats = async (results: GameResults) => {
 		let nationalTvRevenue = 0;
 		let localTvRevenue = 0;
 
-		if (g.get("phase") !== PHASE.PLAYOFFS) {
+		// In moba, money is not per game, because teams play very different numbers of maps. Salaries, expenses and revenues are settled once per tournament period instead, see mobaCircuit.
+		if (g.get("phase") !== PHASE.PLAYOFFS && !__MOBA) {
 			// All in [thousands of dollars]
 			const salaryCap = g.get("salaryCap");
 			// Also records the payment in each contract
@@ -184,7 +185,7 @@ const writeTeamStats = async (results: GameResults) => {
 		}
 
 		// This doesn't really make sense
-		let ticketRevenue = (adjustedTicketPrice * attendance) / 1000; // [thousands of dollars]
+		let ticketRevenue = __MOBA ? 0 : (adjustedTicketPrice * attendance) / 1000; // [thousands of dollars]
 
 		// Hype - relative to the expectations of prior seasons
 		const gp = helpers.getTeamSeasonGp(teamSeason);

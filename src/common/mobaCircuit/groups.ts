@@ -5,7 +5,7 @@ import type { GslStage, RoundRobinStage, Series, SwissStage } from "./types.ts";
 const GROUP_NAMES = "ABCDEFGH";
 
 // Snake draft teams (in seed order) into groups, so every group gets a mix of strong and weak teams
-const snake = (tids: number[], numGroups: number) => {
+export const snake = (tids: number[], numGroups: number) => {
 	const groups: number[][] = Array.from({ length: numGroups }, () => []);
 	for (const [i, tid] of tids.entries()) {
 		const row = Math.floor(i / numGroups);

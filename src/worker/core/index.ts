@@ -8,6 +8,7 @@ export { default as freeAgents } from "./freeAgents/index.ts";
 export { default as game } from "./game/index.ts";
 export { default as headToHead } from "./headToHead/index.ts";
 export { default as league } from "./league/index.ts";
+export { default as mobaCircuit } from "./mobaCircuit/index.ts";
 export { default as phase } from "./phase/index.ts";
 export { default as player } from "./player/index.ts";
 export { default as realRosters } from "./realRosters/index.ts";

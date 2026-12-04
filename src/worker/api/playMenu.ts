@@ -112,6 +112,8 @@ const playAmount = async (
 
 	let numDays;
 
+	local.mobaPlayingUntilEndOfTournament = false;
+
 	if (amount === "day") {
 		numDays = 1;
 	} else if (amount === "week") {
@@ -191,6 +193,15 @@ const playMenu = {
 	},
 	untilPlayoffs: async (param: unknown, conditions: Conditions) => {
 		if (g.get("phase") < PHASE.PLAYOFFS) {
+			local.mobaPlayingUntilEndOfTournament = false;
+			const numDays = await season.getDaysLeftSchedule();
+			game.play(numDays, conditions);
+		}
+	},
+	// Only in moba: play until the tournaments being played right now are over
+	untilEndOfTournament: async (param: unknown, conditions: Conditions) => {
+		if (__MOBA && g.get("phase") < PHASE.PLAYOFFS && !sim.isActive()) {
+			local.mobaPlayingUntilEndOfTournament = true;
 			const numDays = await season.getDaysLeftSchedule();
 			game.play(numDays, conditions);
 		}

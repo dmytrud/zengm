@@ -90,7 +90,10 @@ export default defineView({
 						if (teamSeason) {
 							const revenue = helpers
 								.keys(teamSeason.revenues)
-								.reduce((memo, rev) => memo + teamSeason.revenues[rev], 0);
+								.reduce(
+									(memo, rev) => memo + (teamSeason.revenues[rev] ?? 0),
+									0,
+								);
 							const expense = helpers
 								.keys(teamSeason.expenses)
 								.reduce((memo, rev) => memo + teamSeason.expenses[rev], 0);

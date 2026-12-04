@@ -1,4 +1,8 @@
 import getSchedule from "./getSchedule.ts";
+import { PHASE } from "../../../common/constants.ts";
+import { g } from "../../util/index.ts";
+
+const MOBA_MAX_DAYS = 1000;
 import {
 	isAllStarGame,
 	isTradeDeadline,
@@ -42,6 +46,11 @@ const getDaysLeftSchedule = async (
 
 	if (!schedule[0]) {
 		return 0;
+	}
+
+	// In moba, only today is scheduled, more days get scheduled as tournaments go on. The sim stops by itself when the circuit is over, so just say there are a lot of days left.
+	if (__MOBA && g.get("phase") < PHASE.PLAYOFFS) {
+		return MOBA_MAX_DAYS;
 	}
 
 	return schedule.at(-1)!.day - schedule[0].day + 1;

@@ -894,12 +894,15 @@ export const baseballOverrides: Partial<GameAttributesLeagueWithHistory> =
 export const mobaOverrides: Partial<GameAttributesLeagueWithHistory> =
 	__NODE_ENV === "test" || __MOBA
 		? {
-				// Double round robin, every game is one map
-				numGames: wrapFromStart(58),
-				numGamesDiv: 8,
-				numGamesConf: 20,
-				// Playoff series are best of 3, then best of 5
-				numGamesPlayoffSeries: wrapFromStart([3, 3, 5, 5]),
+				// The season is a circuit of tournaments (see mobaCircuit), so the number of maps a team plays varies. This is about the average, used for things like stat leaders.
+				numGames: wrapFromStart(50),
+				// No playoffs, The International at the end of the circuit decides the champion
+				numGamesPlayoffSeries: wrapFromStart([]),
+				// Not used, there is no fixed schedule
+				numGamesDiv: null,
+				numGamesConf: null,
+				playIn: false,
+				homeCourtAdvantage: 0,
 				// No draft. New players are generated every offseason and become free agents.
 				draftType: "freeAgents",
 				numSeasonsFutureDraftPicks: 0,

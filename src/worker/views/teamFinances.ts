@@ -104,6 +104,7 @@ export default defineView({
 						revenues: {
 							...teamSeason.revenues,
 							luxuryTaxShare: teamSeason.revenues.luxuryTaxShare ?? 0,
+							prize: teamSeason.revenues.prize ?? 0,
 						},
 					};
 				});
@@ -118,7 +119,7 @@ export default defineView({
 					const outputKey = `revenues${helpers.upperCaseFirstLetter(
 						key,
 					)}` as const;
-					output[outputKey] = value;
+					output[outputKey] = value ?? 0;
 				}
 				for (const [key, value] of helpers.entries(teamSeason.expenses)) {
 					const outputKey = `expenses${helpers.upperCaseFirstLetter(

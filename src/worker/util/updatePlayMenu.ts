@@ -56,8 +56,11 @@ const updatePlayMenu = async () => {
 			label: `All-Star ${ALL_STAR_GAME_ONLY ? "teams" : "events"}`,
 		},
 		untilPlayoffs: {
-			label: "Until playoffs",
+			label: __MOBA ? "Until end of season" : "Until playoffs",
 			keyboardShortcut: "secondary",
+		},
+		untilEndOfTournament: {
+			label: "Until end of current events",
 		},
 		untilEndOfRound: {
 			label: "Until end of round",
@@ -218,6 +221,14 @@ const updatePlayMenu = async () => {
 		// Regular season - pre trading deadline
 		keys = bySport<typeof keys>({
 			football: ["week", "dayLive", "month", ...untilMore, "untilPlayoffs"],
+			moba: [
+				"day",
+				"dayLive",
+				"week",
+				"untilEndOfTournament",
+				"month",
+				"untilPlayoffs",
+			],
 			default: [
 				"day",
 				"dayLive",

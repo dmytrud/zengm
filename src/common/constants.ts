@@ -217,6 +217,7 @@ export const MOOD_TRAITS: Record<MoodTrait, string> = {
 export const DEFAULT_CONFS = bySport({
 	baseball: constantsBaseball.DEFAULT_CONFS,
 	basketball: constantsBasketball.DEFAULT_CONFS,
+	moba: constantsMoba.DEFAULT_CONFS,
 	football: constantsFootball.DEFAULT_CONFS,
 	hockey: constantsHockey.DEFAULT_CONFS,
 });
@@ -224,6 +225,7 @@ export const DEFAULT_CONFS = bySport({
 export const DEFAULT_DIVS = bySport({
 	baseball: constantsBaseball.DEFAULT_DIVS,
 	basketball: constantsBasketball.DEFAULT_DIVS,
+	moba: constantsMoba.DEFAULT_DIVS,
 	football: constantsFootball.DEFAULT_DIVS,
 	hockey: constantsHockey.DEFAULT_DIVS,
 });

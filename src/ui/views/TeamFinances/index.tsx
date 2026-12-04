@@ -939,6 +939,7 @@ const TeamFinances = ({
 							<BarGraph
 								data={barData}
 								y={[
+									...(__MOBA ? (["revenuesPrize"] as const) : []),
 									"revenuesNationalTv",
 									"revenuesLocalTv",
 									"revenuesTicket",
@@ -948,6 +949,7 @@ const TeamFinances = ({
 								]}
 								tooltip={(row, y) => {
 									const text = {
+										revenuesPrize: "prize money",
 										revenuesNationalTv: "national TV revenue",
 										revenuesLocalTv: "local TV revenue",
 										revenuesTicket: "ticket revenue",

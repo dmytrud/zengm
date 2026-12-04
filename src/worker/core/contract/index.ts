@@ -317,10 +317,13 @@ export const endContractEarly = (
 	updateOwedByTids(p);
 };
 
-// Pay one game's worth of salary for every contract a team owes: its players' current contracts, and contracts of players it released. Returns the total paid.
-export const payContracts = async (tid: number) => {
+// Pay one game's worth of salary for every contract a team owes: its players' current contracts, and contracts of players it released. Returns the total paid. numPayments is how many payments make up a season, the number of games unless salaries are paid some other way (like in moba, once per tournament period).
+export const payContracts = async (
+	tid: number,
+	numPayments: number = g.get("numGames"),
+) => {
 	const season = g.get("season");
-	const numGames = g.get("numGames");
+	const numGames = numPayments;
 
 	const toPay: { p: Player; contract: Contract }[] = [];
 	for (const p of await idb.cache.players.indexGetAll("playersByTid", tid)) {

@@ -115,9 +115,9 @@ const newPhasePlayoffs = async (
 		PHASE.PLAYOFFS,
 	);
 
-	// Don't redirect if we're viewing a live game now
+	// Don't redirect if we're viewing a live game now. In moba there are no playoffs, the season goes straight on to the offseason.
 	let redirect;
-	if (!liveGameSim) {
+	if (!liveGameSim && !__MOBA) {
 		redirect = {
 			url: helpers.leagueUrl(["playoffs"]),
 			text: "View playoff bracket",

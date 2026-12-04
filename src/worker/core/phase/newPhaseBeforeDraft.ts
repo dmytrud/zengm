@@ -1,6 +1,6 @@
 import { clearPaidReleasedContracts } from "../contract/index.ts";
 import { PLAYER } from "../../../common/constants.ts";
-import { draft, player, season, team, league } from "../index.ts";
+import { draft, player, season, team, league, mobaCircuit } from "../index.ts";
 import { idb } from "../../db/index.ts";
 import {
 	achievement,
@@ -137,7 +137,9 @@ const setChampNoPlayoffs = async (conditions: Conditions) => {
 
 	const ordered = await orderTeams(teams, teams);
 
-	const { tid } = ordered[0]!;
+	// In moba, the winner of The International is the champion
+	const tid =
+		(__MOBA ? mobaCircuit.getChampion() : undefined) ?? ordered[0]!.tid;
 
 	const teamSeason = await idb.cache.teamSeasons.indexGet(
 		"teamSeasonsByTidSeason",
@@ -158,9 +160,11 @@ const setChampNoPlayoffs = async (conditions: Conditions) => {
 				"roster",
 				`${g.get("teamInfoCache")[tid]?.abbrev}_${tid}`,
 				g.get("season"),
-			])}">${
-				g.get("teamInfoCache")[tid]?.name
-			}</a> finished in 1st place and are league champions!`,
+			])}">${g.get("teamInfoCache")[tid]?.name}</a> ${
+				__MOBA
+					? "won The International and are world champions"
+					: "finished in 1st place and are league champions"
+			}!`,
 			showNotification: true,
 			hideInLiveGame: true,
 			tids: [tid],
@@ -306,6 +310,10 @@ const newPhaseBeforeDraft = async (
 	if (g.get("numGamesPlayoffSeries").length === 0) {
 		// Set champ of the league!
 		await setChampNoPlayoffs(conditions);
+	}
+
+	if (__MOBA) {
+		await mobaCircuit.archiveSeason();
 	}
 
 	await doAwards(conditions);

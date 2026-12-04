@@ -172,14 +172,24 @@ export const menuItems: (MenuItemLink | MenuItemHeader)[] = [
 				path: ["standings"],
 				text: "Standings",
 			},
-			{
-				type: "link",
-				active: (pageID) => pageID === "playoffs",
-				league: true,
-				commandPalette: true,
-				path: ["playoffs"],
-				text: "Playoffs",
-			},
+			__MOBA
+				? {
+						type: "link",
+						active: (pageID) =>
+							pageID === "tournaments" || pageID === "tournament",
+						league: true,
+						commandPalette: true,
+						path: ["tournaments"],
+						text: "Tournaments",
+					}
+				: {
+						type: "link",
+						active: (pageID) => pageID === "playoffs",
+						league: true,
+						commandPalette: true,
+						path: ["playoffs"],
+						text: "Playoffs",
+					},
 			{
 				type: "link",
 				active: (pageID) => pageID === "dailySchedule",
