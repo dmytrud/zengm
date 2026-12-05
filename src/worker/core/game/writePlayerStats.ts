@@ -20,6 +20,7 @@ const MAX_STATS = stats.max.map(
 const DERIVED_MAX_STATS = bySport({
 	baseball: ["ab", "ip", "tb", "gmsc"],
 	basketball: ["2p", "2pa", "trb", "gmsc"],
+	moba: ["gpm", "xpm"],
 	hockey: ["g", "a", "pts"],
 	football: undefined,
 });
@@ -368,7 +369,7 @@ const writePlayerStats = async (
 				}
 
 				// In theory this could be used by checkStatisticalFeat, but wouldn't really make sense because that scales the cutoff by game length
-				if (__SPORT === "basketball") {
+				if (__SPORT === "basketball" && !__MOBA) {
 					let numDoubles = 0;
 					let numFives = 0;
 					const doubleStats = ["pts", "ast", "stl", "blk", "trb"];

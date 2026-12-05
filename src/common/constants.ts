@@ -137,6 +137,7 @@ export const PLAYER_GAME_STATS = bySport<{
 }>({
 	baseball: constantsBaseball.PLAYER_GAME_STATS,
 	basketball: constantsBasketball.PLAYER_GAME_STATS,
+	moba: constantsMoba.PLAYER_GAME_STATS as any,
 	football: constantsFootball.PLAYER_GAME_STATS,
 	hockey: constantsHockey.PLAYER_GAME_STATS,
 });
@@ -144,6 +145,7 @@ export const PLAYER_GAME_STATS = bySport<{
 export const PLAYER_SUMMARY = bySport<PlayerSummary>({
 	baseball: constantsBaseball.PLAYER_SUMMARY,
 	basketball: constantsBasketball.PLAYER_SUMMARY,
+	moba: constantsMoba.PLAYER_SUMMARY as any,
 	football: constantsFootball.PLAYER_SUMMARY,
 	hockey: constantsHockey.PLAYER_SUMMARY,
 });
@@ -151,6 +153,7 @@ export const PLAYER_SUMMARY = bySport<PlayerSummary>({
 export const PLAYER_STATS_TABLES = bySport<PlayerStatsTables>({
 	baseball: constantsBaseball.PLAYER_STATS_TABLES,
 	basketball: constantsBasketball.PLAYER_STATS_TABLES,
+	moba: constantsMoba.PLAYER_STATS_TABLES as any,
 	football: constantsFootball.PLAYER_STATS_TABLES,
 	hockey: constantsHockey.PLAYER_STATS_TABLES,
 });
@@ -198,6 +201,7 @@ export const TEAM_STATS_TABLES = bySport<
 >({
 	baseball: constantsBaseball.TEAM_STATS_TABLES,
 	basketball: constantsBasketball.TEAM_STATS_TABLES,
+	moba: constantsMoba.TEAM_STATS_TABLES as any,
 	football: constantsFootball.TEAM_STATS_TABLES,
 	hockey: constantsHockey.TEAM_STATS_TABLES,
 });

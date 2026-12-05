@@ -1506,13 +1506,16 @@ type PlayerStatsPlusCommon = {
 	tid: number;
 	yearsWithTeam: number;
 };
+type PlayerStatsPlusBySport = MergeBySport<
+	PlayerStatsPlusBaseball,
+	PlayerStatsPlusBasketball,
+	PlayerStatsPlusFootball,
+	PlayerStatsPlusHockey
+>;
+// Moba stats that other sports don't already have
 type PlayerStatsPlus = Omit<
-	MergeBySport<
-		PlayerStatsPlusBaseball,
-		PlayerStatsPlusBasketball,
-		PlayerStatsPlusFootball,
-		PlayerStatsPlusHockey
-	>,
+	PlayerStatsPlusBySport &
+		Omit<PlayerStatsPlusMoba, keyof PlayerStatsPlusBySport>,
 	keyof PlayerStatsPlusCommon
 > &
 	PlayerStatsPlusCommon;
@@ -2305,7 +2308,11 @@ import type {
 	RatingKey as RatingKeyHockey,
 	TeamStatAttr as TeamStatAttrHockey,
 } from "./types.hockey.ts";
-import type { RatingKey as RatingKeyMoba } from "./types.moba.ts";
+import type {
+	PlayerStatsPlus as PlayerStatsPlusMoba,
+	RatingKey as RatingKeyMoba,
+	TeamStatAttr as TeamStatAttrMoba,
+} from "./types.moba.ts";
 import type { REAL_DRAFT_RATINGS, TIEBREAKERS } from "./constants.ts";
 import type { TitleBarDropdown } from "../ui/components/Dropdown.tsx";
 import type { LookingForState } from "../ui/views/TradingBlock/useLookingForState.ts";
@@ -2322,7 +2329,8 @@ type TeamStatsPlus = Record<TeamStatAttrBaseball, number> &
 	Record<TeamStatAttrByPosBaseball, number[]> &
 	Record<TeamStatAttrBasketball, number> &
 	Record<TeamStatAttrFootball, number> &
-	Record<TeamStatAttrHockey, number> & {
+	Record<TeamStatAttrHockey, number> &
+	Record<TeamStatAttrMoba, number> & {
 		season: number;
 		playoffs: boolean;
 	};

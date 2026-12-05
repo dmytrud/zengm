@@ -526,6 +526,7 @@ export const LiveGame = (props: View<"liveGame">) => {
 		// elamTarget check is because clock is set to Infinity in Elam ending, so we can't skip ahead minutes
 		let skipMinutes =
 			__SPORT === "baseball" ||
+			__MOBA ||
 			boxScore.current.elamTarget !== undefined ||
 			boxScore.current.shootout
 				? []
@@ -575,7 +576,7 @@ export const LiveGame = (props: View<"liveGame">) => {
 		);
 
 		// Baseball has no clock, except the shootout works the same as other sports
-		if (__SPORT !== "baseball" || boxScore.current.shootout) {
+		if ((__SPORT !== "baseball" && !__MOBA) || boxScore.current.shootout) {
 			menuItems.push({
 				label: `End of ${
 					boxScore.current.elamTarget !== undefined
@@ -596,7 +597,8 @@ export const LiveGame = (props: View<"liveGame">) => {
 		if (
 			!boxScore.current.elam &&
 			!boxScore.current.shootout &&
-			__SPORT !== "baseball"
+			__SPORT !== "baseball" &&
+			!__MOBA
 		) {
 			menuItems.push({
 				label: "Last 2 minutes",

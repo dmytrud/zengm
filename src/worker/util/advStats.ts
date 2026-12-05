@@ -6,6 +6,9 @@ import advStatsFootball from "./advStats.football.ts";
 import advStatsHockey from "./advStats.hockey.ts";
 
 export const advStats = () => {
+	if (__MOBA) {
+		return;
+	}
 	return bySport({
 		baseball: advStatsBaseball(),
 		basketball: advStatsBasketball(),

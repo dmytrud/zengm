@@ -3,6 +3,7 @@ import BoxScoreBaseball from "./BoxScore.baseball.tsx";
 import BoxScoreBasketball from "./BoxScore.basketball.tsx";
 import BoxScoreFootball from "./BoxScore.football.tsx";
 import BoxScoreHockey from "./BoxScore.hockey.tsx";
+import BoxScoreMoba from "./BoxScore.moba.tsx";
 
 export const BoxScore = (props: {
 	boxScore: unknown;
@@ -10,6 +11,9 @@ export const BoxScore = (props: {
 	forceRowUpdate: boolean;
 	sportState?: unknown;
 }) => {
+	if (__MOBA) {
+		return BoxScoreMoba(props);
+	}
 	return bySport({
 		baseball: BoxScoreBaseball(props as any),
 		basketball: BoxScoreBasketball(props),

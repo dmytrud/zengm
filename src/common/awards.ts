@@ -95,6 +95,24 @@ export const showStatsByType: Partial<
 });
 
 export const leaderAwardCategories = bySport({
+	moba: [
+		{
+			name: "League Kills Leader",
+			stat: "k",
+		},
+		{
+			name: "League Assists Leader",
+			stat: "a",
+		},
+		{
+			name: "League KDA Leader",
+			stat: "kda",
+		},
+		{
+			name: "League GPM Leader",
+			stat: "gpm",
+		},
+	],
 	baseball: [
 		{
 			name: "League HR Leader",

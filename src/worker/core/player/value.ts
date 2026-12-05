@@ -89,7 +89,7 @@ const value = (
 
 	// No stats at all? Just look at ratings more, then.
 	const ps1 = ps.at(-1); // Most recent stats
-	if (__SPORT === "basketball" && ps1) {
+	if (__SPORT === "basketball" && !__MOBA && ps1) {
 		// PER may be undefined for exhibition game players from old historical seasons. See ps2 check below too. Missing min is treated as no minutes played
 		const per1 = ps1.per;
 		const min1 = ps1.min ?? 0;

@@ -11,6 +11,7 @@ import { helpers } from "../util/helpers.ts";
 import { toWorker } from "../util/toWorker.ts";
 import { realtimeUpdate } from "../util/realtimeUpdate.ts";
 import { BoxScore } from "./BoxScore.tsx";
+import { MobaScoreSummary } from "./BoxScore.moba.tsx";
 import { range } from "../../common/utils.ts";
 import getWinner from "../../common/getWinner.ts";
 import { OverlayTrigger, Popover } from "react-bootstrap";
@@ -195,7 +196,7 @@ const TeamNameAndScore = ({
 					</div>
 				) : null}
 			</div>
-			<div>&nbsp;{t.pts}</div>
+			<div>&nbsp;{__MOBA && live ? (t.k ?? 0) : t.pts}</div>
 			{shootout ? (
 				<div className="text-body-secondary">&nbsp;({t.sPts})</div>
 			) : null}
@@ -218,14 +219,16 @@ export const HeadlineScoreLive = ({
 		? "F"
 		: boxScore.elamTarget !== undefined
 			? `Target: ${boxScore.elamTarget} pts`
-			: __SPORT === "baseball"
-				? `${
-						boxScore.teams[0].ptsQtrs.length ===
-						boxScore.teams[1].ptsQtrs.length
-							? "B"
-							: "T"
-					}${boxScore.quarterShort}`
-				: `${boxScore.quarterShort}, ${boxScore.time}`;
+			: __MOBA
+				? boxScore.time
+				: __SPORT === "baseball"
+					? `${
+							boxScore.teams[0].ptsQtrs.length ===
+							boxScore.teams[1].ptsQtrs.length
+								? "B"
+								: "T"
+						}${boxScore.quarterShort}`
+					: `${boxScore.quarterShort}, ${boxScore.time}`;
 
 	return (
 		<div className="d-flex justify-content-center">
@@ -912,66 +915,70 @@ const DetailedScore = ({
 				</div>
 			) : null}
 			<div className="d-sm-flex">
-				<div className="mx-xs-auto text-center">
-					<table className="table table-sm mb-2 mb-sm-0">
-						<thead>
-							<tr>
-								<th />
-								{qtrs.map((info) => (
-									<th
-										key={info.label}
-										className={info.bold ? undefined : "text-body-secondary"}
-										title={info.title}
-									>
-										{info.label}
-									</th>
-								))}
-							</tr>
-						</thead>
-						<tbody>
-							{teams.map((t) => (
-								<tr key={t.abbrev}>
-									<th>
-										{t.tid >= 0 ? (
-											<a
-												href={helpers.leagueUrl([
-													"roster",
-													`${t.abbrev}_${t.tid}`,
-													boxScore.season,
-												])}
-											>
-												{t.abbrev}
-											</a>
-										) : (
-											t.abbrev
-										)}
-									</th>
-									{t.ptsQtrs.map((pts: number, i: number) => (
-										<td key={i}>{pts}</td>
+				{__MOBA ? (
+					<MobaScoreSummary boxScore={boxScore} />
+				) : (
+					<div className="mx-xs-auto text-center">
+						<table className="table table-sm mb-2 mb-sm-0">
+							<thead>
+								<tr>
+									<th />
+									{qtrs.map((info) => (
+										<th
+											key={info.label}
+											className={info.bold ? undefined : "text-body-secondary"}
+											title={info.title}
+										>
+											{info.label}
+										</th>
 									))}
-									{range(numPeriods - t.ptsQtrs.length).map((i) => (
-										<td key={i}>-</td>
-									))}
-									<th>{t.pts}</th>
-									{__SPORT === "baseball" ? (
-										<>
-											<th>{t.h}</th>
-											<th>
-												{Array.isArray(t.e)
-													? (t.e as (number | undefined)[]).reduce<number>(
-															(prev, current) => prev + (current ?? 0),
-															0,
-														)
-													: t.e}
-											</th>
-										</>
-									) : null}
-									{shootout ? <th>{t.sPts}</th> : null}
 								</tr>
-							))}
-						</tbody>
-					</table>
-				</div>
+							</thead>
+							<tbody>
+								{teams.map((t) => (
+									<tr key={t.abbrev}>
+										<th>
+											{t.tid >= 0 ? (
+												<a
+													href={helpers.leagueUrl([
+														"roster",
+														`${t.abbrev}_${t.tid}`,
+														boxScore.season,
+													])}
+												>
+													{t.abbrev}
+												</a>
+											) : (
+												t.abbrev
+											)}
+										</th>
+										{t.ptsQtrs.map((pts: number, i: number) => (
+											<td key={i}>{pts}</td>
+										))}
+										{range(numPeriods - t.ptsQtrs.length).map((i) => (
+											<td key={i}>-</td>
+										))}
+										<th>{t.pts}</th>
+										{__SPORT === "baseball" ? (
+											<>
+												<th>{t.h}</th>
+												<th>
+													{Array.isArray(t.e)
+														? (t.e as (number | undefined)[]).reduce<number>(
+																(prev, current) => prev + (current ?? 0),
+																0,
+															)
+														: t.e}
+												</th>
+											</>
+										) : null}
+										{shootout ? <th>{t.sPts}</th> : null}
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				)}
 				{__SPORT === "baseball" &&
 				liveGameSim &&
 				isSportStateBaseball(sportState) ? (
@@ -979,7 +986,7 @@ const DetailedScore = ({
 						<BaseballDiamond {...sportState} />
 					</div>
 				) : null}
-				{__SPORT === "basketball" ? (
+				{__SPORT === "basketball" && !__MOBA ? (
 					<div className="ms-4 mx-xs-auto d-sm-inline-block text-center">
 						<FourFactors teams={teams} />
 					</div>
@@ -1220,7 +1227,9 @@ export const BoxScoreWrapper = ({
 				forceRowUpdate={forceRowUpdate}
 				sportState={sportState}
 			/>
-			Attendance: {helpers.numberWithCommas(boxScore.att)}
+			{__MOBA ? null : (
+				<>Attendance: {helpers.numberWithCommas(boxScore.att)}</>
+			)}
 			{boxScore.neutralSite ? (
 				<>
 					<br />

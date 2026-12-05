@@ -262,18 +262,132 @@ export const SKILLS: Record<string, string> = {
 	Hp: "Deep hero pool",
 };
 
-// Stats shown in the ratings/stats popover, as [label, stat key]. Until the moba stats exist, these are basketball stats from the basketball game sim.
+// Stats shown in the ratings/stats popover, as [label, stat key]
 export const MOBA_POPOVER_STATS: [string, string][] = [
-	["PTS", "pts"],
-	["TRB", "trb"],
-	["AST", "ast"],
-	["STL", "stl"],
-	["BLK", "blk"],
-	["TO", "tov"],
-	["MP", "min"],
-	["PER", "per"],
-	["EWA", "ewa"],
+	["M", "gp"],
+	["Win%", "winp"],
+	["K", "k"],
+	["D", "d"],
+	["A", "a"],
+	["KDA", "kda"],
+	["GPM", "gpm"],
+	["XPM", "xpm"],
+	["LH", "lh"],
 ];
+
+export const PLAYER_GAME_STATS = {
+	all: {
+		name: "All",
+		stats: [
+			"k",
+			"d",
+			"a",
+			"lh",
+			"dn",
+			"gpm",
+			"xpm",
+			"nw",
+			"hd",
+			"td",
+			"hh",
+			"obs",
+			"sen",
+			"stun",
+		],
+		sortBy: ["nw"],
+	},
+};
+
+export const PLAYER_SUMMARY = {
+	summary: {
+		name: "Summary",
+		stats: ["gp", "winp", "k", "d", "a", "kda", "lh", "gpm", "xpm", "hd"],
+	},
+};
+
+export const PLAYER_STATS_TABLES = {
+	regular: {
+		name: "Per Map",
+		stats: [
+			"gp",
+			"w",
+			"l",
+			"winp",
+			"min",
+			"k",
+			"d",
+			"a",
+			"kda",
+			"lh",
+			"dn",
+			"gpm",
+			"xpm",
+			"nw",
+			"hd",
+			"td",
+			"hh",
+		],
+	},
+	support: {
+		name: "Vision and Teamfights",
+		stats: ["gp", "obs", "sen", "stun", "hh", "fb", "hdm", "lhm"],
+	},
+	gameHighs: {
+		name: "Map Highs",
+		stats: [
+			"gp",
+			"kMax",
+			"aMax",
+			"lhMax",
+			"nwMax",
+			"gpmMax",
+			"xpmMax",
+			"hdMax",
+			"hhMax",
+		],
+	},
+};
+
+export const TEAM_STATS_TABLES = {
+	team: {
+		name: "Team",
+		stats: [
+			"gp",
+			"pts",
+			"winp",
+			"min",
+			"k",
+			"d",
+			"a",
+			"kd",
+			"kpm",
+			"gpm",
+			"lh",
+			"hd",
+			"td",
+			"hh",
+			"obs",
+			"fb",
+		],
+	},
+	objectives: {
+		name: "Objectives",
+		stats: ["tw", "oppTw", "rax", "oppRax", "rosh", "oppRosh", "fb", "oppFb"],
+	},
+	opponent: {
+		name: "Opponent",
+		stats: [
+			"oppK",
+			"oppA",
+			"oppLh",
+			"oppGold",
+			"oppHd",
+			"oppTd",
+			"oppHh",
+			"oppObs",
+		],
+	},
+};
 
 // Esports regions instead of conferences and divisions. They don't affect the schedule, which comes from the tournament circuit.
 export const DEFAULT_CONFS: [Conf, ...Conf[]] = [

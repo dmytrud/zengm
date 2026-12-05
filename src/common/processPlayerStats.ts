@@ -6,6 +6,7 @@ import {
 } from "./processPlayerStats.basketball.ts";
 import { processStats as processPlayerStatsFootball } from "./processPlayerStats.football.ts";
 import { processStats as processPlayerStatsHockey } from "./processPlayerStats.hockey.ts";
+import { processStats as processPlayerStatsMoba } from "./processPlayerStats.moba.ts";
 import type {
 	GameAttributesLeague,
 	PlayerStatsToProcess,
@@ -29,6 +30,15 @@ export const processPlayerStats = (
 		statSumsExtra?: StatSumsExtra;
 	} = {},
 ) => {
+	if (__MOBA) {
+		return processPlayerStatsMoba(
+			ps,
+			stats,
+			statType,
+			bornYear,
+			keepWithNoStats,
+		);
+	}
 	return bySport({
 		baseball: processPlayerStatsBaseball(ps, stats, statType, bornYear),
 		basketball: processPlayerStatsBasketball(

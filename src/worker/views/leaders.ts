@@ -171,6 +171,51 @@ export const getCategoriesAndStats = (onlyStat?: string) => {
 				stat: "war",
 			},
 		],
+		moba: [
+			{
+				stat: "k",
+			},
+			{
+				stat: "a",
+			},
+			{
+				stat: "kda",
+			},
+			{
+				stat: "gpm",
+			},
+			{
+				stat: "xpm",
+			},
+			{
+				stat: "lh",
+			},
+			{
+				stat: "nw",
+			},
+			{
+				stat: "hd",
+			},
+			{
+				stat: "td",
+			},
+			{
+				stat: "hh",
+			},
+			{
+				stat: "stun",
+			},
+			{
+				stat: "obs",
+			},
+			{
+				stat: "winp",
+			},
+			{
+				stat: "d",
+				sortAscending: true,
+			},
+		],
 		basketball: [
 			{
 				stat: "pts",

@@ -259,9 +259,13 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
 			gameStats.teams[t].playerFeat = true;
 		}
 
+		if (__MOBA && results.team[t].draft) {
+			gameStats.teams[t].draft = results.team[t].draft;
+		}
+
 		for (const p0 of results.team[t].player) {
 			// In basketball, players who didn't play are shown in box score. In other sports, they aren't. So only save box score stats for players who actually played
-			if (__SPORT !== "basketball") {
+			if (__SPORT !== "basketball" || __MOBA) {
 				if (p0.stat.gp === 0) {
 					continue;
 				}
@@ -291,6 +295,11 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
 				p.injuryAtStart = p0.injuryAtStart;
 			}
 			p.jerseyNumber = p0.jerseyNumber;
+
+			if (__MOBA) {
+				p.hero = p0.hero;
+				p.role = p0.role;
+			}
 
 			if (__SPORT === "baseball") {
 				p.seasonStats = p0.seasonStats;

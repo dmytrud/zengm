@@ -3,6 +3,7 @@ import { statFunctions as statFunctionsBaseball } from "../../common/processPlay
 import { statFunctions as statFunctionsBasketball } from "../../common/processPlayerStats.basketball.ts";
 import { statFunctions as statFunctionsFootball } from "../../common/processPlayerStats.football.ts";
 import { statFunctions as statFunctionsHockey } from "../../common/processPlayerStats.hockey.ts";
+import { statFunctions as statFunctionsMoba } from "../../common/processPlayerStats.moba.ts";
 import type { StatSumsExtra } from "../../common/processPlayerStats.basketball.ts";
 import { processPlayerStats as processPlayerStatsCommon } from "../../common/processPlayerStats.ts";
 import type {
@@ -31,4 +32,5 @@ export const derivedPlayerStatKeys = bySport({
 	basketball: Object.keys(statFunctionsBasketball),
 	football: Object.keys(statFunctionsFootball),
 	hockey: Object.keys(statFunctionsHockey),
+	moba: Object.keys(statFunctionsMoba),
 });

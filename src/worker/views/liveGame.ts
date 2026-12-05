@@ -84,7 +84,7 @@ export const boxScoreToLiveSim = async ({
 		__SPORT === "basketball"
 			? g.get("quarterLength") * 60
 			: g.get("quarterLength");
-	initialBoxScore.time = formatClock(clock);
+	initialBoxScore.time = __MOBA ? "0:00" : formatClock(clock);
 	initialBoxScore.gameOver = false;
 	delete initialBoxScore.shootout;
 
@@ -103,7 +103,8 @@ export const boxScoreToLiveSim = async ({
 		);
 		t.ptsQtrs = [];
 
-		for (const stat of resetStatsTeam) {
+		// In moba, the live playback keeps the final stats for the end of the map and resets them itself
+		for (const stat of __MOBA ? [] : resetStatsTeam) {
 			if (Object.hasOwn(t, stat)) {
 				t[stat] = 0;
 			}
@@ -129,7 +130,7 @@ export const boxScoreToLiveSim = async ({
 						};
 			}
 
-			for (const stat of resetStatsPlayer) {
+			for (const stat of __MOBA ? [] : resetStatsPlayer) {
 				if (Object.hasOwn(p, stat)) {
 					p[stat] = 0;
 				}

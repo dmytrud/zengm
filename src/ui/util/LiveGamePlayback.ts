@@ -9,12 +9,14 @@ import {
 } from "./LiveGamePlayback.basketball.tsx";
 import { LiveGamePlaybackFootball } from "./LiveGamePlayback.football.tsx";
 import { LiveGamePlaybackHockey } from "./LiveGamePlayback.hockey.tsx";
+import { LiveGamePlaybackMoba } from "./LiveGamePlayback.moba.tsx";
 
 export type LiveGamePlayback =
 	| LiveGamePlaybackBaseball
 	| LiveGamePlaybackBasketball
 	| LiveGamePlaybackFootball
-	| LiveGamePlaybackHockey;
+	| LiveGamePlaybackHockey
+	| LiveGamePlaybackMoba;
 
 export type LiveGameSportState = LiveGamePlayback["sportState"];
 
@@ -38,4 +40,5 @@ export const LiveGamePlayback = bySport<
 	basketball: LiveGamePlaybackBasketball,
 	football: LiveGamePlaybackFootball,
 	hockey: LiveGamePlaybackHockey,
+	moba: LiveGamePlaybackMoba,
 });

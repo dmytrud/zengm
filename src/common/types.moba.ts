@@ -28,3 +28,63 @@ export type PlayerRatings = Record<RatingKey, number> & {
 
 // Pos1 Carry, Pos2 Mid, Pos3 Offlane, Pos4 Soft Support, Pos5 Hard Support
 export type Position = "P1" | "P2" | "P3" | "P4" | "P5";
+
+// Stats of the moba game sim, and the ones derived from them
+type MobaPlayerStatKey =
+	| "w"
+	| "l"
+	| "winp"
+	| "k"
+	| "d"
+	| "a"
+	| "kda"
+	| "lh"
+	| "dn"
+	| "lhm"
+	| "gold"
+	| "xp"
+	| "gpm"
+	| "xpm"
+	| "nw"
+	| "hd"
+	| "hdm"
+	| "td"
+	| "hh"
+	| "obs"
+	| "sen"
+	| "stun"
+	| "fb"
+	| "kMax"
+	| "aMax"
+	| "lhMax"
+	| "nwMax"
+	| "gpmMax"
+	| "xpmMax"
+	| "hdMax"
+	| "hhMax";
+
+export type PlayerStatsPlus = Record<MobaPlayerStatKey, number>;
+
+type MobaTeamStatKey =
+	| "k"
+	| "d"
+	| "a"
+	| "lh"
+	| "gold"
+	| "xp"
+	| "hd"
+	| "td"
+	| "hh"
+	| "obs"
+	| "tw"
+	| "rax"
+	| "rosh"
+	| "fb"
+	| "winp"
+	| "gpm"
+	| "kpm"
+	| "kd";
+
+export type TeamStatAttr =
+	| MobaTeamStatKey
+	| `opp${Capitalize<MobaTeamStatKey>}`;

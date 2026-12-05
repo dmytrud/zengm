@@ -53,6 +53,19 @@ export const getBestPlayerBoxScore = (players: unknown[]) => {
 	};
 
 	return bySport({
+		moba: () => {
+			const factors: [string, number][] = [
+				["k", 1],
+				["a", 0.5],
+				["kda", 1.5],
+				["gpm", 0.008],
+				["hd", 0.0002],
+				["hh", 0.0003],
+				["stun", 0.05],
+			];
+
+			return withFactors(factors);
+		},
 		baseball: () => {
 			// The offensive ones are based on WAR formula components. Pitching ones are not ideal because we can't currently represent "lower is better" stats like ER.
 			const factors: [string, number][] = [
