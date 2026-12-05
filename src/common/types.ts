@@ -1491,6 +1491,14 @@ type PlayerRatingsPlus = Record<PlayerRatingKey, number> & {
 	skills: string[];
 	tid: number | undefined;
 
+	// moba: career zone, and the hidden trait once revealed
+	mobaDev:
+		| {
+				zone: import("./mobaDevelopment.ts").CareerZone;
+				trait?: "bust" | "gem";
+		  }
+		| undefined;
+
 	// Not in basketball
 	ovrs: Record<PositionBaseball | PositionFootball | PositionHockey, number>;
 	pots: Record<PositionBaseball | PositionFootball | PositionHockey, number>;

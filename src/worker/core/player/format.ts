@@ -21,6 +21,7 @@ import { actualPhase } from "../../util/actualPhase.ts";
 import { getPayrollSeason } from "../../util/getPayrollSeason.ts";
 import { last } from "../../../common/utils.ts";
 import { getCurrentContract } from "../../../common/contracts.ts";
+import { getCareerZone } from "../../../common/mobaDevelopment.ts";
 import {
 	getContractSummary,
 	getRemainingContractSeasons,
@@ -628,6 +629,15 @@ const processRatings = (
 				} else {
 					row[attr] = 0;
 				}
+			} else if (attr === "mobaDev") {
+				// Only what scouts know: the career zone, and the trait once it's revealed
+				row.mobaDev = __MOBA
+					? {
+							zone: getCareerZone(pr.season - p.born.year),
+							trait:
+								pr.traitShown && pr.trait !== "normal" ? pr.trait : undefined,
+						}
+					: undefined;
 			} else if (attr === "age") {
 				row.age = pr.season - p.born.year;
 			} else if (attr === "abbrev" || attr === "tid") {

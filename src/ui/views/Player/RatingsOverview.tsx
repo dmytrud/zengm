@@ -4,6 +4,40 @@ import { bySport } from "../../../common/sportFunctions.ts";
 import { ratingsGradientStyle } from "../../components/RatingsStatsPopover/ratingsGradientStyle.ts";
 import { RatingWithChange } from "../../components/RatingWithChange.tsx";
 import { TextUnderlineBar } from "../../components/TextUnderlineBar.tsx";
+import {
+	CAREER_ZONES,
+	TRAITS,
+	type CareerZone,
+	type MobaTrait,
+} from "../../../common/mobaDevelopment.ts";
+
+// Career zone, and the hidden trait once it has been revealed
+const MobaDevBadges = ({
+	mobaDev,
+}: {
+	mobaDev: { zone: CareerZone; trait?: Exclude<MobaTrait, "normal"> };
+}) => {
+	const zone = CAREER_ZONES[mobaDev.zone];
+	const trait = mobaDev.trait ? TRAITS[mobaDev.trait] : undefined;
+	return (
+		<div className="mb-2">
+			<span
+				className={`badge text-bg-${zone.color} me-2`}
+				title={zone.description}
+			>
+				{zone.name} zone
+			</span>
+			{trait ? (
+				<span
+					className={`badge text-bg-${trait.color}`}
+					title={trait.description}
+				>
+					{trait.name}
+				</span>
+			) : null}
+		</div>
+	);
+};
 import { type ReactNode } from "react";
 
 export const RatingsOverview = ({
@@ -545,6 +579,9 @@ export const RatingsOverview = ({
 					</RatingWithChange>
 				</h2>
 			</div>
+			{__MOBA && currentSeason.mobaDev ? (
+				<MobaDevBadges mobaDev={currentSeason.mobaDev} />
+			) : null}
 			<div className="d-flex justify-content-between">
 				{columns.map((column, i) => (
 					<div key={i} className={i === 0 ? undefined : "ms-2 ms-sm-5"}>

@@ -47,6 +47,39 @@ import {
 	getNearestContractAmount,
 } from "../../../common/contracts.ts";
 import { userControlsTeam } from "../../util/userControlsTeam.ts";
+import { TRAITS } from "../../../common/mobaDevelopment.ts";
+
+// News when it becomes clear that a young player is a bust or a hidden gem
+const logMobaTraitRevealed = (
+	p: Player,
+	traitShownBefore: boolean | undefined,
+) => {
+	const ratings = p.ratings.at(-1) as any;
+	if (
+		traitShownBefore ||
+		!ratings.traitShown ||
+		(ratings.trait !== "bust" && ratings.trait !== "gem") ||
+		p.tid < 0
+	) {
+		return;
+	}
+	const trait = ratings.trait as "bust" | "gem";
+	const he = helpers.pronoun(g.get("gender"), "he");
+	const his = helpers.pronoun(g.get("gender"), "his");
+	const userTeam = g.get("userTids").includes(p.tid);
+	const name = `<a href="${helpers.leagueUrl(["player", p.pid])}">${p.firstName} ${p.lastName}</a>`;
+	logEvent({
+		text:
+			trait === "gem"
+				? `Scouts now say ${name} is a ${TRAITS.gem.name.toLowerCase()}: ${he} is developing faster than anyone expected and could go beyond ${his} projected potential.`
+				: `Scouts now say ${name} is a ${TRAITS.bust.name.toLowerCase()}: ${he} is developing slower than expected and won't reach the potential ${he} was projected to have.`,
+		type: "playerFeat",
+		pids: [p.pid],
+		tids: [p.tid],
+		showNotification: userTeam,
+		score: userTeam ? 20 : ratings.ovr >= 55 || ratings.ceilBase >= 70 ? 10 : 0,
+	});
+};
 
 // When a player changes teams or leaves his team at the start of a new season without a normal signing or release (repeat season, forced historical rosters), his contract just ends before this season
 const endContractBeforeNewSeason = (
@@ -487,7 +520,11 @@ const newPhasePreseason = async (
 		} else {
 			// Update ratings
 			player.addRatingsRow(p, scoutingLevel);
+			const traitShownBefore = (p.ratings.at(-1) as any).traitShown;
 			await player.develop(p, 1, false, coachingLevels[p.tid]);
+			if (__MOBA) {
+				logMobaTraitRevealed(p, traitShownBefore);
+			}
 		}
 
 		if (

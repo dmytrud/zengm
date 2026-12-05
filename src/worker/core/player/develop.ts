@@ -18,6 +18,7 @@ import type {
 } from "../../../common/types.ts";
 import genWeight from "./genWeight.ts";
 import potEstimator from "./potEstimator.ts";
+import { mobaPot } from "./developSeason.moba.ts";
 import { TOO_MANY_TEAMS_TOO_SLOW } from "../season/getInitialNumGamesConfDivSettings.ts";
 import { DEFAULT_LEVEL } from "../../../common/budgetLevels.ts";
 import { bySport } from "../../../common/sportFunctions.ts";
@@ -45,6 +46,10 @@ export const monteCarloPot = async ({
 	pos?: string;
 	usePotEstimator?: boolean;
 }): Promise<number> => {
+	if (__MOBA) {
+		return mobaPot(ratings as any, age);
+	}
+
 	if (age >= 29) {
 		return pos ? getRatingByPos(ratings.ovrs, pos) : ratings.ovr;
 	}

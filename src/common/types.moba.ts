@@ -1,5 +1,7 @@
 // Types for the moba (5v5 esports) variant, which is built on top of the basketball code
 
+import type { MobaDevProfile } from "./mobaDevelopment.ts";
+
 // hgt is kept only because generic code expects it (it maps to the player's height in the bio, and is not shown as a rating). spd is shown as "Reflexes" and endu as "Stamina".
 export type RatingKey =
 	| "awr"
@@ -24,7 +26,7 @@ export type PlayerRatings = Record<RatingKey, number> & {
 	pot: number;
 	season: number;
 	skills: string[];
-};
+} & Partial<MobaDevProfile>;
 
 // Pos1 Carry, Pos2 Mid, Pos3 Offlane, Pos4 Soft Support, Pos5 Hard Support
 export type Position = "P1" | "P2" | "P3" | "P4" | "P5";

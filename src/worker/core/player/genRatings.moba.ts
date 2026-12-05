@@ -5,6 +5,8 @@ import { helpers } from "../../util/index.ts";
 import { POSITIONS, POSITION_WEIGHTS } from "../../../common/constants.moba.ts";
 import type { PlayerRatings, RatingKey } from "../../../common/types.moba.ts";
 import { choice, realGauss } from "../../../common/random.ts";
+import { makeDevProfile } from "./developSeason.moba.ts";
+import ovr from "./ovr.moba.ts";
 
 // Ratings that come from raw talent vs ratings that come from experience
 const talentRatings = new Set<RatingKey>(["mech", "spd", "farm", "lane"]);
@@ -73,6 +75,23 @@ const genRatings = (
 		season,
 		skills: [],
 	};
+
+	// Talent mostly comes from the same factors as the ratings, so a good young player is usually also a talented one, but not always
+	const tal = helpers.bound(
+		(0.4 * factorTalent + 0.3 * factorIq + 0.3 * factorOther - 0.75) / 0.5 +
+			realGauss(0, 0.12),
+		0,
+		1,
+	);
+	Object.assign(
+		ratings,
+		makeDevProfile({
+			tal,
+			currentOvr: ovr(ratings, archetype),
+			// New players are generated as teenagers, before the trait is known
+			age: 0,
+		}),
+	);
 
 	return {
 		heightInInches,
