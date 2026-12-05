@@ -53,7 +53,7 @@ if (__SPORT === "baseball") {
 	);
 }
 
-export const menuItems: (MenuItemLink | MenuItemHeader)[] = [
+const baseMenuItems: (MenuItemLink | MenuItemHeader)[] = [
 	{
 		type: "link",
 		active: (pageID) => pageID === "dashboard",
@@ -1031,3 +1031,179 @@ export const menuItems: (MenuItemLink | MenuItemHeader)[] = [
 		],
 	},
 ];
+
+// moba: menus grouped like an esports wiki, by what a page is about
+const MOBA_GROUPS: { long: string; short: string; paths: string[] }[] = [
+	{
+		long: "Tournaments",
+		short: "Tn",
+		paths: [
+			"tournament",
+			"tournaments",
+			"world_ranking",
+			"standings",
+			"power_rankings",
+			"history_all",
+			"awards_records",
+			"team_records",
+			"season_preview",
+			"news",
+		],
+	},
+	{
+		long: "Matches",
+		short: "M",
+		paths: [
+			"daily_schedule",
+			"schedule",
+			"game_log",
+			"head2head_all",
+			"head2head",
+		],
+	},
+	{
+		long: "Teams",
+		short: "T",
+		paths: [
+			"roster",
+			"team_finances",
+			"team_history",
+			"gm_history",
+			"league_finances",
+			"injuries",
+			"notes",
+		],
+	},
+	{
+		long: "Players",
+		short: "P",
+		paths: [
+			"player_ratings",
+			"player_bios",
+			"compare_players",
+			"watch_list",
+			"hall_of_fame",
+			"player_rating_dists",
+			"player_graphs",
+			"advanced_player_search",
+		],
+	},
+	{
+		long: "Transfers",
+		short: "Tr",
+		paths: [
+			"free_agents",
+			"upcoming_free_agents",
+			"trade",
+			"trading_block",
+			"trade_proposals",
+			"saved_trades",
+			"transactions",
+		],
+	},
+	{
+		long: "Statistics",
+		short: "S",
+		paths: [
+			"player_stats",
+			"leaders",
+			"leaders_progressive",
+			"leaders_years",
+			"player_stat_dists",
+			"player_feats",
+			"team_stats",
+			"team_stat_dists",
+			"team_graphs",
+			"league_stats",
+			"award_races",
+		],
+	},
+];
+
+// Where links that aren't listed above go, by the menu they used to be in
+const MOBA_FALLBACK_GROUP: Record<string, string> = {
+	League: "Tournaments",
+	Tournaments: "Tournaments",
+	Team: "Teams",
+	Players: "Players",
+	Stats: "Statistics",
+};
+
+// Names that would be ambiguous once links from different menus are together
+const MOBA_RENAMES: Record<string, string> = {
+	history_all: "Past Seasons",
+	team_history: "Team History",
+	team_finances: "Team Finances",
+	league_finances: "League Finances",
+	schedule: "Team Schedule",
+};
+
+const linkKey = (item: MenuItemLink) => {
+	const path = item.path;
+	if (path === undefined) {
+		return "";
+	}
+	return typeof path === "string" ? path : String(path[0] ?? "");
+};
+
+const regroupMoba = (
+	items: (MenuItemLink | MenuItemHeader)[],
+): (MenuItemLink | MenuItemHeader)[] => {
+	const groups = MOBA_GROUPS.map(
+		(group) =>
+			({
+				type: "header",
+				long: group.long,
+				short: group.short,
+				league: true,
+				commandPalette: true,
+				children: [],
+			}) as MenuItemHeader,
+	);
+	const groupByLong = new Map(groups.map((group) => [group.long, group]));
+	const positions = new Map<MenuItemHeader["children"][number], number>();
+
+	const output: (MenuItemLink | MenuItemHeader)[] = [];
+	let inserted = false;
+	for (const item of items) {
+		if (
+			item.type !== "header" ||
+			!Object.hasOwn(MOBA_FALLBACK_GROUP, item.long)
+		) {
+			output.push(item);
+			continue;
+		}
+		if (!inserted) {
+			output.push(...groups);
+			inserted = true;
+		}
+		for (const child of item.children) {
+			let target = groupByLong.get(MOBA_FALLBACK_GROUP[item.long]!)!;
+			let position = 1000;
+			if (child.type === "link") {
+				const key = linkKey(child);
+				const index = MOBA_GROUPS.findIndex((group) =>
+					group.paths.includes(key),
+				);
+				if (index >= 0) {
+					target = groups[index]!;
+					position = MOBA_GROUPS[index]!.paths.indexOf(key);
+				}
+			}
+			const newChild =
+				child.type === "link" && Object.hasOwn(MOBA_RENAMES, linkKey(child))
+					? { ...child, text: MOBA_RENAMES[linkKey(child)]! }
+					: child;
+			positions.set(newChild, position);
+			target.children.push(newChild);
+		}
+	}
+
+	for (const group of groups) {
+		group.children.sort((a, b) => positions.get(a)! - positions.get(b)!);
+	}
+
+	return output;
+};
+
+export const menuItems = __MOBA ? regroupMoba(baseMenuItems) : baseMenuItems;

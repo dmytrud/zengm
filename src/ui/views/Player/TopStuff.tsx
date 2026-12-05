@@ -16,6 +16,7 @@ import { PHASE, PLAYER } from "../../../common/constants.ts";
 import clsx from "clsx";
 import { AwardsSummary } from "./AwardsSummary.tsx";
 import { RatingsOverview } from "./RatingsOverview.tsx";
+import { MobaInfobox } from "./MobaInfobox.tsx";
 import Note from "./Note.tsx";
 import { ButtonGroup, Dropdown, DropdownButton } from "react-bootstrap";
 import { CountryFlag } from "../../components/CountryFlag.tsx";
@@ -364,6 +365,7 @@ const TopStuff = ({
 	}
 
 	let contractInfo: ReactNode = null;
+	let contractValue: ReactNode = null;
 	if (season !== undefined || showContract) {
 		let amount: ReactNode;
 		let exp;
@@ -378,6 +380,13 @@ const TopStuff = ({
 				salary !== undefined ? helpers.formatCurrency(salary, "M") : "???";
 		}
 
+		contractValue = (
+			<>
+				{freeAgent ? "asking for " : null}
+				{amount}
+				{exp !== undefined ? ` thru ${exp}` : null}
+			</>
+		);
 		contractInfo = (
 			<>
 				{freeAgent ? "Asking for" : "Contract"}: {amount}
@@ -497,9 +506,26 @@ const TopStuff = ({
 
 	return (
 		<div className="mb-3">
-			<div className="d-sm-flex align-items-start">
+			<div
+				className={clsx(
+					"d-sm-flex align-items-start",
+					__MOBA && "flex-sm-row-reverse justify-content-between gap-3",
+				)}
+			>
 				<div className="player-bio">
-					<div className="d-flex">
+					{__MOBA ? (
+						<MobaInfobox
+							contractInfo={contractValue}
+							player={player}
+							retired={retired}
+							season={season}
+							teamColors={teamColors}
+							teamJersey={teamJersey}
+							teamName={teamName}
+							teamURL={teamURL}
+						/>
+					) : null}
+					<div className={__MOBA ? "d-none" : "d-flex"}>
 						<div
 							className="player-picture"
 							style={{
