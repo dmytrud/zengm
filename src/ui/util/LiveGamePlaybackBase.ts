@@ -15,6 +15,9 @@ export type LiveGameEntry = {
 	text: ReactNode;
 	textOnly: boolean;
 
+	// Advances the game without adding a line to the play-by-play, like a minute passing in moba
+	hidden?: boolean;
+
 	// Only if the score changed since the previous entry
 	score?: {
 		diff: number;

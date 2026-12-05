@@ -17,6 +17,29 @@ const RESET_TEAM_STATS = [
 	...["k", "pts", "lh", "xp", "hd", "td", "hh", "obs", "fb", "min"],
 ];
 
+export type MobaLiveState = {
+	minute: number;
+	draftDone: boolean;
+	// pid to hero, as the draft goes
+	picked: Record<number, number>;
+	bans: [number[], number[]];
+	// See MobaPlayByPlayEvent.map
+	map: [number[], number[]];
+	// Gold lead of the first team over time
+	gold: { time: number; lead: number }[];
+	// Minute each dead hero comes back
+	deadUntil: Record<number, number>;
+	// Last thing that happened, to move heroes on the map
+	last:
+		| {
+				kind: string;
+				t: 0 | 1 | undefined;
+				lane: string | undefined;
+				time: number;
+		  }
+		| undefined;
+};
+
 type Player = { pid: number; name: string; [key: string]: any };
 type Team = {
 	players: Player[];
@@ -40,6 +63,19 @@ export class LiveGamePlaybackMoba extends LiveGamePlaybackBase<any, BoxScore> {
 		boxScore.time = "0:00";
 		boxScore.quarter = "";
 		boxScore.quarterShort = "";
+		boxScore.moba = {
+			minute: 0,
+			draftDone: false,
+			picked: {},
+			bans: [[], []],
+			map: [
+				[3, 3, 3, 1, 1, 1, 2, 1],
+				[3, 3, 3, 1, 1, 1, 2, 1],
+			],
+			gold: [{ time: 0, lead: 0 }],
+			deadUntil: {},
+			last: undefined,
+		} satisfies MobaLiveState;
 		for (const t of boxScore.teams) {
 			for (const key of RESET_TEAM_STATS) {
 				t[key] = 0;
@@ -57,6 +93,46 @@ export class LiveGamePlaybackMoba extends LiveGamePlaybackBase<any, BoxScore> {
 	): LiveGameEntry | undefined {
 		const { boxScore } = this;
 		boxScore.time = `${e.time}:00`;
+		const moba = boxScore.moba as MobaLiveState;
+		moba.minute = e.time;
+
+		if (e.type === "draft") {
+			if (
+				e.draftType === "pick" &&
+				e.pid !== undefined &&
+				e.heroId !== undefined
+			) {
+				moba.picked[e.pid] = e.heroId;
+			} else if (
+				e.draftType === "ban" &&
+				e.heroId !== undefined &&
+				e.t !== undefined
+			) {
+				moba.bans[e.t].push(e.heroId);
+			}
+		} else {
+			moba.draftDone = true;
+		}
+		if (e.map) {
+			moba.map = e.map;
+		}
+		if (e.type === "event" || e.type === "tick") {
+			const prev = moba.gold.at(-1);
+			if (prev && prev.time === e.time) {
+				prev.lead = e.goldLead;
+			} else {
+				moba.gold.push({ time: e.time, lead: e.goldLead });
+			}
+		}
+		if (e.dead) {
+			const respawn = e.time >= 30 ? 2 : 1;
+			for (const pid of e.dead) {
+				moba.deadUntil[pid] = e.time + respawn;
+			}
+		}
+		if (e.type === "event" && e.kind) {
+			moba.last = { kind: e.kind, t: e.t, lane: e.lane, time: e.time };
+		}
 
 		if (e.type === "gameOver") {
 			// Everything, including stats that are not tracked live
@@ -70,6 +146,44 @@ export class LiveGamePlaybackMoba extends LiveGamePlaybackBase<any, BoxScore> {
 			};
 		}
 
+		if (e.type === "tick") {
+			this.copyStats(e);
+			return {
+				t: undefined,
+				text: "",
+				textOnly: true,
+				hidden: true,
+			};
+		}
+
+		this.copyStats(e);
+
+		const lead = e.goldLead;
+
+		const leadText =
+			e.type === "event" && Math.abs(lead) >= 1000
+				? ` (gold lead: ${boxScore.teams[lead > 0 ? 0 : 1].abbrev} +${(Math.abs(lead) / 1000).toFixed(1)}k)`
+				: "";
+
+		return {
+			t: e.t,
+			text: e.important ? (
+				<b>
+					{e.text}
+					{leadText}
+				</b>
+			) : (
+				<>
+					{e.text}
+					<span className="text-body-secondary">{leadText}</span>
+				</>
+			),
+			textOnly: e.type === "draft",
+		};
+	}
+
+	private copyStats(e: MobaPlayByPlayEvent) {
+		const { boxScore } = this;
 		boxScore.teams[0].k = e.kills[0];
 		boxScore.teams[1].k = e.kills[1];
 		if (e.teams) {
@@ -91,28 +205,6 @@ export class LiveGamePlaybackMoba extends LiveGamePlaybackBase<any, BoxScore> {
 				}
 			}
 		}
-
-		const lead = e.goldLead;
-		const leadText =
-			e.type === "event" && Math.abs(lead) >= 1000
-				? ` (gold lead: ${boxScore.teams[lead > 0 ? 0 : 1].abbrev} +${(Math.abs(lead) / 1000).toFixed(1)}k)`
-				: "";
-
-		return {
-			t: e.t,
-			text: e.important ? (
-				<b>
-					{e.text}
-					{leadText}
-				</b>
-			) : (
-				<>
-					{e.text}
-					<span className="text-body-secondary">{leadText}</span>
-				</>
-			),
-			textOnly: e.type === "draft",
-		};
 	}
 
 	protected override getClockText() {

@@ -39,6 +39,8 @@ import {
 	TEAM_NUMS_DISPLAY_ORDER,
 	teamsInDisplayOrder,
 } from "../../util/boxScoreDisplayOrder.ts";
+import { MobaMatchView } from "./MobaMatchView.tsx";
+import { useLocal } from "../../util/local.ts";
 import { updateRecordForGameResult } from "../../../common/updateRecordForGameResult.ts";
 
 type PlayerRowProps = {
@@ -105,6 +107,9 @@ type PlayByPlayEntryInfo = LiveGameEntry & {
 
 const PlayByPlayEntry = memo(
 	({ boxScore, entry }: { boxScore: any; entry: PlayByPlayEntryInfo }) => {
+		if (entry.hidden) {
+			return null;
+		}
 		let scoreBlock = null;
 		if (entry.score && entry.score.t !== undefined) {
 			const { diff, label, pts, t: scoreT } = entry.score;
@@ -246,6 +251,7 @@ const getNavigateWarning = (exhibition: boolean | undefined) => {
 };
 
 export const LiveGame = (props: View<"liveGame">) => {
+	const { userTid } = useLocal(["userTid"]);
 	const [paused, setPaused] = useState(false);
 	const pausedRef = useRef(paused);
 	const [speed, setSpeed] = useLocalStorageState("live-game-speed", {
@@ -696,13 +702,18 @@ export const LiveGame = (props: View<"liveGame">) => {
 
 			<div className="row" ref={scrollTop}>
 				<div className="col-md-9">
+					{__MOBA && boxScore.current.gid >= 0 ? (
+						<MobaMatchView boxScore={boxScore.current} userTid={userTid} />
+					) : null}
 					{boxScore.current.gid >= 0 ? (
 						<div className="live-game-sticky" ref={setLiveGameStickyDiv}>
 							<div className="pt-1 pt-md-0 live-game-score-wrapper">
-								<HeadlineScoreLive
-									boxScore={boxScore.current}
-									isStuck={isStuck}
-								/>
+								{__MOBA ? null : (
+									<HeadlineScoreLive
+										boxScore={boxScore.current}
+										isStuck={isStuck}
+									/>
+								)}
 								<div className="d-flex align-items-center d-md-none pt-2">
 									<PlayPauseNext
 										className="me-2"
@@ -770,7 +781,7 @@ export const LiveGame = (props: View<"liveGame">) => {
 							</div>
 						</div>
 					) : null}
-					{boxScore.current.gid >= 0 ? (
+					{boxScore.current.gid >= 0 && !__MOBA ? (
 						// Not in live-game-sticky, because it would take up too much space when scrolled down. On large screens, there is already blank space above the line score next to the team logos, so it doesn't need any margin below.
 						<div className="mt-3 mt-md-1 mb-3 mb-lg-0">
 							<LiveWinProbability

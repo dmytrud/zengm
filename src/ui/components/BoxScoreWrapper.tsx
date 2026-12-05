@@ -916,7 +916,9 @@ const DetailedScore = ({
 			) : null}
 			<div className="d-sm-flex">
 				{__MOBA ? (
-					<MobaScoreSummary boxScore={boxScore} />
+					boxScore.moba ? null : (
+						<MobaScoreSummary boxScore={boxScore} />
+					)
 				) : (
 					<div className="mx-xs-auto text-center">
 						<table className="table table-sm mb-2 mb-sm-0">

@@ -27,8 +27,30 @@ type TeamGameSim = {
 	[key: string]: any;
 };
 
+export type MobaEventKind =
+	| "lane"
+	| "laneKill"
+	| "firstBlood"
+	| "pickoff"
+	| "teamfight"
+	| "roshan"
+	| "tower"
+	| "rax"
+	| "ancient";
+
 export type MobaPlayByPlayEvent = {
-	type: "draft" | "event" | "gameOver";
+	// tick is once a minute, so the live view can show the clock and the map moving even when nothing happens
+	type: "draft" | "event" | "tick" | "gameOver";
+	kind?: MobaEventKind;
+	lane?: "top" | "mid" | "bottom";
+	// Heroes killed in this event
+	dead?: number[];
+	// Draft: which hero, banned or picked by which player
+	heroId?: number;
+	pid?: number;
+	draftType?: "ban" | "pick";
+	// Buildings of each team: towers left in top, mid, bottom; barracks alive in top, mid, bottom (0 or 1); tier 4 towers left; ancient alive (0 or 1)
+	map?: [number[], number[]];
 	// Minute of the game
 	time: number;
 	t?: TeamNum;
@@ -319,12 +341,26 @@ class GameSim {
 		return this.teamGold(0) - this.teamGold(1);
 	}
 
-	log(text: string, t?: TeamNum, important?: boolean) {
+	// Heroes killed since the last event was logged
+	pendingDead: number[] = [];
+
+	log(
+		text: string,
+		t?: TeamNum,
+		important?: boolean,
+		kind?: MobaEventKind,
+		lane?: Lane,
+	) {
 		if (!this.doPlayByPlay) {
 			return;
 		}
+		const dead = this.pendingDead;
+		this.pendingDead = [];
 		this.playByPlay.push({
 			type: "event",
+			kind,
+			lane,
+			dead: dead.length > 0 ? dead : undefined,
 			time: this.minute,
 			t,
 			text,
@@ -333,6 +369,29 @@ class GameSim {
 			important,
 			...this.snapshot(),
 		});
+	}
+
+	tick() {
+		if (!this.doPlayByPlay) {
+			return;
+		}
+		this.playByPlay.push({
+			type: "tick",
+			time: this.minute,
+			text: "",
+			kills: this.kills(),
+			goldLead: Math.round(this.goldLead()),
+			...this.snapshot(),
+		});
+	}
+
+	mapState(): [number[], number[]] {
+		return this.buildings.map((b) => [
+			...LANES.map((lane) => b.towers[lane]),
+			...LANES.map((lane) => (b.rax[lane] > 0 ? 1 : 0)),
+			b.t4,
+			b.ancient ? 1 : 0,
+		]) as [number[], number[]];
 	}
 
 	snapshot() {
@@ -347,7 +406,7 @@ class GameSim {
 		const teams = ([0, 1] as const).map((t) =>
 			LIVE_TEAM_STATS.map((key) => Math.round(this.team[t].stat[key] ?? 0)),
 		) as [number[], number[]];
-		return { players, teams };
+		return { players, teams, map: this.mapState() };
 	}
 
 	logDraft() {
@@ -367,6 +426,9 @@ class GameSim {
 				type: "draft",
 				time: 0,
 				t: step.t,
+				heroId: step.heroId,
+				pid: step.pid,
+				draftType: step.type,
 				text,
 				kills: [0, 0],
 				goldLead: 0,
@@ -437,6 +499,7 @@ class GameSim {
 	// One hero kills another, the others in the fight might get assists
 	recordKill(killer: Hero5, victim: Hero5, helpers: Hero5[]) {
 		const firstBlood = !this.firstBloodDone;
+		this.pendingDead.push(victim.p.id);
 		killer.p.stat.k += 1;
 		this.team[killer.t].stat.k += 1;
 		victim.p.stat.d += 1;
@@ -450,6 +513,7 @@ class GameSim {
 				`First blood! ${killer.p.name} (${killer.hero.name}) kills ${victim.p.name} (${victim.hero.name})`,
 				killer.t,
 				true,
+				"firstBlood",
 			);
 		}
 
@@ -537,7 +601,7 @@ class GameSim {
 		const byRole = (t: TeamNum, role: string) =>
 			this.heroes[t].filter((h) => h.role === role);
 		// Safe lane of one team meets the off lane of the other
-		const matchups: [Hero5[], Hero5[], string][] = [
+		const matchups: [Hero5[], Hero5[], Lane][] = [
 			[
 				[...byRole(0, "P1"), ...byRole(0, "P5")],
 				[...byRole(1, "P3"), ...byRole(1, "P4")],
@@ -578,8 +642,8 @@ class GameSim {
 	}
 
 	// Kills in lane during the first 10 minutes
-	laneKills(results: { a: Hero5[]; b: Hero5[]; adv: number }[]) {
-		for (const { a, b, adv } of results) {
+	laneKills(results: { a: Hero5[]; b: Hero5[]; adv: number; lane: Lane }[]) {
+		for (const { a, b, adv, lane } of results) {
 			if (a.length === 0 || b.length === 0) {
 				continue;
 			}
@@ -597,6 +661,9 @@ class GameSim {
 					this.log(
 						`${winners.map((h) => h.hero.name).join(" and ")} kill ${victim.p.name} (${victim.hero.name}) in lane`,
 						winners[0]!.t,
+						false,
+						"laneKill",
+						lane,
 					);
 			}
 		}
@@ -645,6 +712,8 @@ class GameSim {
 				this.log(
 					`${this.teamName(attacker)} catch ${victim.p.name} (${victim.hero.name}) out of position`,
 					attacker,
+					false,
+					"pickoff",
 				);
 		} else if (Math.random() < 0.4) {
 			// The gank goes wrong
@@ -663,6 +732,8 @@ class GameSim {
 				this.log(
 					`${victim.p.name} (${victim.hero.name}) turns the gank around and kills ${deadAttacker.p.name} (${deadAttacker.hero.name})`,
 					defender,
+					false,
+					"pickoff",
 				);
 		}
 	}
@@ -737,6 +808,7 @@ class GameSim {
 			`${this.teamName(winner)} win a teamfight ${loserDeaths}-for-${winnerDeaths}.${wipe}`,
 			winner,
 			loserDeaths >= 4,
+			"teamfight",
 		);
 
 		if (this.aegis === loser && loserDeaths >= 2) {
@@ -763,7 +835,12 @@ class GameSim {
 			this.aegis = t;
 			this.team[t].stat.rosh += 1;
 			this.addTeamGold(t, 200);
-			this.log(`${this.teamName(t)} kill Roshan and take the Aegis`, t, true);
+			this.log(
+				`${this.teamName(t)} kill Roshan and take the Aegis`,
+				t,
+				true,
+				"roshan",
+			);
 			return;
 		}
 
@@ -784,7 +861,12 @@ class GameSim {
 					return;
 				}
 				enemy.towers[lane] -= 1;
-				this.towerTaken(t, `tier ${tier} ${lane} tower`, 400 + 100 * tier);
+				this.towerTaken(
+					t,
+					`tier ${tier} ${lane} tower`,
+					400 + 100 * tier,
+					lane,
+				);
 				continue;
 			}
 			if (!afterFight) {
@@ -803,6 +885,8 @@ class GameSim {
 					`${this.teamName(t)} destroy the ${lane} barracks${allRax ? ". Mega creeps!" : ""}`,
 					t,
 					true,
+					"rax",
+					lane,
 				);
 				continue;
 			}
@@ -812,7 +896,7 @@ class GameSim {
 			) {
 				if (enemy.t4 > 0) {
 					enemy.t4 -= 1;
-					this.towerTaken(t, "tier 4 tower", 500);
+					this.towerTaken(t, "tier 4 tower", 500, "mid");
 					continue;
 				}
 				enemy.ancient = false;
@@ -828,7 +912,7 @@ class GameSim {
 		}
 	}
 
-	towerTaken(t: TeamNum, name: string, gold: number) {
+	towerTaken(t: TeamNum, name: string, gold: number, lane: Lane) {
 		this.team[t].stat.tw += 1;
 		this.addTeamGold(t, gold / 2);
 		const pushers = this.heroes[t];
@@ -838,7 +922,7 @@ class GameSim {
 			h.p.stat.td += damage;
 			this.team[t].stat.td += damage;
 		}
-		this.log(`${this.teamName(t)} take the ${name}`, t);
+		this.log(`${this.teamName(t)} take the ${name}`, t, false, "tower", lane);
 	}
 
 	simMinute(laning: ReturnType<GameSim["laning"]>) {
@@ -887,12 +971,18 @@ class GameSim {
 				this.log(
 					`${this.teamName(winners[0]!.t)} are winning the ${lane} lane (${winners.map((h) => h.hero.name).join(", ")})`,
 					winners[0]!.t,
+					false,
+					"lane",
+					lane,
 				);
 			}
 		}
 
 		while (this.winner === undefined) {
 			this.simMinute(laning);
+			if (this.winner === undefined) {
+				this.tick();
+			}
 			if (this.minute > 120) {
 				// Should never happen, but just in case
 				this.winner = this.goldLead() >= 0 ? 0 : 1;
@@ -903,6 +993,7 @@ class GameSim {
 			`${this.teamName(this.winner)} destroy the Ancient and win the map!`,
 			this.winner,
 			true,
+			"ancient",
 		);
 		this.finish();
 

@@ -50,11 +50,14 @@ const fmt = (x: number | undefined) =>
 
 const TeamTable = ({
 	exhibition,
+	picked,
 	season,
 	t,
 	won,
 }: {
 	exhibition?: boolean;
+	// Live game: heroes picked so far, so the box score doesn't spoil the draft
+	picked?: Record<number, number>;
 	season: number;
 	t: any;
 	won: boolean;
@@ -62,6 +65,7 @@ const TeamTable = ({
 	const players = (t.players as any[])
 		.filter((p) => p.gp > 0 || p.hero !== undefined)
 		.toSorted((a, b) => roleOrder(a) - roleOrder(b));
+	const heroOf = (p: any) => (picked ? picked[p.pid] : p.hero);
 
 	return (
 		<div className="mb-3">
@@ -119,7 +123,7 @@ const TeamTable = ({
 										/>
 									</td>
 									<td>
-										<HeroName heroId={p.hero} />
+										<HeroName heroId={heroOf(p)} />
 									</td>
 									<td>{p.k}</td>
 									<td>{p.d}</td>
@@ -293,11 +297,12 @@ const BoxScore = ({
 	const teams = teamsInDisplayOrder(boxScore.teams as [any, any]);
 	return (
 		<div className="mb-3">
-			<Draft teams={teams} />
+			{boxScore.moba ? null : <Draft teams={teams} />}
 			{teams.map((t) => (
 				<TeamTable
 					key={t.tid}
 					exhibition={boxScore.exhibition}
+					picked={boxScore.moba?.picked}
 					season={boxScore.season}
 					t={t}
 					won={
