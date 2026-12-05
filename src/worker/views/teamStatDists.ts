@@ -71,6 +71,7 @@ export default defineView({
 					"pc9",
 					"sow",
 				],
+				moba: ["k", "d", "a", "lh", "gpm", "kpm", "tw", "rax", "rosh", "oppK"],
 				basketball: [
 					"fg",
 					"fga",

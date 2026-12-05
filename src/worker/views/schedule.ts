@@ -223,6 +223,7 @@ export const getTopPlayers = async <T extends any[]>(
 			season: g.get("season"),
 			stats: bySport({
 				baseball: ["keyStatsShort"],
+				moba: ["k", "d", "a"],
 				basketball: ["pts", "trb", "ast"],
 				football: undefined, // football keyStats is too long
 				hockey: ["keyStats"],

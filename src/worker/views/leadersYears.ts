@@ -22,6 +22,7 @@ export const processInputs = (
 ) => {
 	const defaultStat = bySport({
 		baseball: "ba",
+		moba: "k",
 		basketball: "pts",
 		football: "pssYds",
 		hockey: "g",

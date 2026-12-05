@@ -40,6 +40,7 @@ export default defineView({
 		) {
 			const stats = bySport({
 				baseball: ["gp", "keyStats"],
+				moba: ["gp", "k", "d", "a"],
 				basketball: ["gp", "pts", "trb", "ast"],
 				football: ["gp", "keyStats"],
 				hockey: ["gp", "keyStats"],

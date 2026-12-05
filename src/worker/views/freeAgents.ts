@@ -74,6 +74,7 @@ export const addMood = async <T extends { pid: number }>(
 
 export const FREE_AGENT_STATS = bySport({
 	baseball: ["gp", "keyStats", "war"],
+	moba: ["winp", "k", "d", "a", "kda"],
 	basketball: ["min", "pts", "trb", "ast", "per"],
 	football: ["gp", "keyStats", "av"],
 	hockey: ["gp", "keyStats", "ops", "dps", "ps"],

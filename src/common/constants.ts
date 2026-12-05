@@ -266,6 +266,7 @@ export const GAME_ACRONYM = bySport({
 	basketball: "BBGM",
 	football: "FBGM",
 	hockey: "ZGMH",
+	moba: "MGM",
 });
 
 export const GAME_NAME = bySport({

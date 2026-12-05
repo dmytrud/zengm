@@ -147,6 +147,7 @@ export default defineView({
 		) {
 			const stats = bySport({
 				baseball: ["gp", "keyStats", "war"],
+				moba: ["gp", "winp", "k", "d", "a", "kda"],
 				basketball: ["gp", "min", "pts", "trb", "ast", "per"],
 				football: ["gp", "keyStats", "av"],
 				hockey: ["gp", "amin", "keyStats", "ops", "dps", "ps"],

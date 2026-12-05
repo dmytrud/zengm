@@ -917,6 +917,49 @@ export const mobaOverrides: Partial<GameAttributesLeagueWithHistory> =
 				allStarGame: -1,
 				allStarDunk: false,
 				allStarThree: false,
+				awards: [
+					{
+						shortName: "MVP",
+						name: "Most Valuable Player",
+						formula:
+							"seasonFraction * (2 * kda + k + a / 2 + gpm / 100 + w / 10)",
+						showStats: "overall",
+						actAs: "mvp",
+					},
+					{
+						shortName: "ROY",
+						name: "Rookie of the Year",
+						formula:
+							"seasonFraction * (2 * kda + k + a / 2 + gpm / 100 + w / 10)",
+						showStats: "overall",
+						rookie: true,
+						actAs: "roy",
+					},
+					{
+						shortName: "MIP",
+						name: "Most Improved Player",
+						formula: "2 * kda + k + a / 2 + gpm / 100",
+						showStats: "overall",
+						mip: true,
+					},
+					{
+						shortName: "ALL",
+						name: "All-League",
+						formula:
+							"seasonFraction * (2 * kda + k + a / 2 + gpm / 100 + w / 10)",
+						showStats: "overall",
+						numTeams: 2,
+					},
+					{
+						shortName: "ALR",
+						name: "All-Rookie",
+						formula:
+							"seasonFraction * (2 * kda + k + a / 2 + gpm / 100 + w / 10)",
+						showStats: "overall",
+						rookie: true,
+						numTeams: 1,
+					},
+				],
 			}
 		: {};
 

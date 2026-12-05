@@ -349,6 +349,11 @@ export const ScoreBox = memo(
 											baseball: `${!challengeNoRatings && p.stats.keyStatsShort ? ", " : ""}${
 												p.stats.keyStatsShort
 											}`,
+											moba: `${!challengeNoRatings ? ", " : ""}${(
+												p.stats.k ?? 0
+											).toFixed(1)} / ${(p.stats.d ?? 0).toFixed(1)} / ${(
+												p.stats.a ?? 0
+											).toFixed(1)} K/D/A`,
 											basketball: `${
 												!challengeNoRatings ? ", " : ""
 											}${(p.stats.pts ?? 0).toFixed(1)} / ${(

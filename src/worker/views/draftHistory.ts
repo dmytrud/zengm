@@ -78,6 +78,7 @@ export const getDraftTeamsByTid = async (season: number) => {
 // Also used for draftTeamHistory, which shows the same table for a different set of players
 export const DRAFT_HISTORY_STATS = bySport({
 	baseball: ["gp", "keyStats", "war"],
+	moba: ["gp", "winp", "k", "d", "a", "kda", "gpm"],
 	basketball: ["gp", "min", "pts", "trb", "ast", "per", "ws"],
 	football: ["gp", "keyStats", "av"],
 	hockey: ["gp", "keyStats", "ops", "dps", "ps"],

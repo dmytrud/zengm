@@ -13,6 +13,7 @@ export const extraStats = bySport({
 // Career summary stats shown in tables of players from different eras
 export const CAREER_SUMMARY_STATS = bySport({
 	baseball: ["gp", "keyStats", "war"],
+	moba: ["gp", "w", "winp", "k", "d", "a", "kda", "gpm"],
 	basketball: ["gp", "min", "pts", "trb", "ast", "per", "ewa", "ws", "ws48"],
 	football: ["gp", "keyStats", "av"],
 	hockey: ["gp", "keyStats", "ops", "dps", "ps"],
@@ -89,6 +90,7 @@ export const processPlayersHallOfFame = <
 			const tid = ps.tid;
 			const ewa = bySport({
 				baseball: ps.war,
+				moba: ps.w,
 				basketball: ps.ewa,
 				football: ps.av,
 				hockey: ps.ps,

@@ -22,6 +22,7 @@ export default defineView({
 		const draft = local.eightyTwoZeroDraft;
 		const stats = bySport({
 			baseball: ["gp", "keyStats", "war"],
+			moba: ["gp", "winp", "k", "d", "a", "kda", "gpm"],
 			basketball: ["gp", "min", "pts", "trb", "ast", "per", "ws"],
 			football: ["gp", "keyStats", "av"],
 			hockey: ["gp", "keyStats", "ops", "dps", "ps"],

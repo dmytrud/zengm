@@ -115,6 +115,7 @@ export default defineView({
 					// Used in processPlayersHallOfFame
 					bySport({
 						baseball: "war",
+						moba: "w",
 						basketball: "ewa",
 						football: "av",
 						hockey: "ps",

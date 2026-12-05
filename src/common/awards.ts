@@ -78,6 +78,9 @@ export const showStatsByType: Partial<
 		offense: ["keyStats"],
 		defense: ["keyStats"], // Showing actually defensive stats would be annoying because arrays
 	},
+	moba: {
+		overall: ["k", "d", "a", "kda"],
+	},
 	basketball: {
 		offense: ["pts", "trb", "ast"],
 		defense: ["trb", "blk", "stl"],

@@ -5,6 +5,7 @@ const playoffs = ["regularSeason", "playoffs"] as const;
 
 const statTypes = bySport<readonly string[]>({
 	baseball: ["batting", "pitching", "fielding"],
+	moba: ["perGame", "totals"],
 	basketball: ["perGame", "per36", "totals"],
 	football: [
 		"passing",
@@ -20,6 +21,7 @@ const statTypes = bySport<readonly string[]>({
 
 const statTypesAdv = bySport<readonly string[]>({
 	baseball: [...statTypes, "advanced", "gameHighs"],
+	moba: [...statTypes, "support", "gameHighs"],
 	basketball: [...statTypes, "shotLocations", "advanced", "gameHighs"],
 	football: statTypes,
 	hockey: [...statTypes, "advanced", "gameHighs"],
@@ -37,6 +39,7 @@ export const dropdownKeys = {
 	// Game highs can't be plotted, since each value is a tuple of the stat and the game it happened in
 	statTypesDists: statTypesAdv.filter((key) => key !== "gameHighs"),
 	statTypesStrict: bySport<readonly ("perGame" | "per36" | "totals")[]>({
+		moba: ["perGame", "totals"],
 		basketball: ["perGame", "per36", "totals"],
 		default: ["totals"],
 	}),

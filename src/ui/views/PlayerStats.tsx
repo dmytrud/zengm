@@ -153,6 +153,12 @@ const PlayerStats = ({
 		}
 	}
 
+	if (__MOBA) {
+		// Sort by KDA, or the first stat after games played
+		const kdaIndex = cols.findIndex((col) => col.title === "KDA");
+		sortCol = kdaIndex >= 0 ? kdaIndex : Math.min(cols.length - 1, 6);
+	}
+
 	if (__SPORT === "baseball" && statType === "fielding") {
 		players = expandFieldingStats({
 			rows: players,

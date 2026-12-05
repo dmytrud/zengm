@@ -5,6 +5,7 @@ import * as ovrBaseball from "./ovr.baseball.ts";
 import * as ovrBasketball from "./ovr.basketball.ts";
 import * as ovrFootball from "./ovr.football.ts";
 import * as ovrHockey from "./ovr.hockey.ts";
+import * as ovrMoba from "./ovr.moba.ts";
 
 type Player = {
 	injury: PlayerInjury;
@@ -66,6 +67,7 @@ const ovr = (players: Player[], options: Options = {}) => {
 		basketball: ovrBasketball.ovr,
 		football: ovrFootball.ovr,
 		hockey: ovrHockey.ovr,
+		moba: ovrMoba.ovr,
 	})(players2, options);
 };
 

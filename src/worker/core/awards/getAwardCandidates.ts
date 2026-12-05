@@ -87,6 +87,9 @@ const getAwards = async (season: number) => {
 export const awardCandidateStats: Partial<
 	Record<Award["showStats"], string[]>
 > = bySport({
+	moba: {
+		overall: ["gp", "k", "d", "a", "kda", "gpm"],
+	},
 	baseball: {
 		overall: ["keyStats", "war"],
 		sp: ["w", "l", "era", "ip", "war"],

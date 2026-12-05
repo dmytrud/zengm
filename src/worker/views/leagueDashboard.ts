@@ -86,6 +86,7 @@ const updateTeams = async ({ updateEvents }: ViewArgs) => {
 	) {
 		const stats = bySport({
 			baseball: ["pts", "oppPts", "ops", "era"] as const,
+			moba: ["k", "oppK", "tw", "gpm"] as const,
 			basketball: ["pts", "oppPts", "trb", "ast"] as const,
 			football: [
 				"ptsPerGame",
@@ -97,6 +98,7 @@ const updateTeams = async ({ updateEvents }: ViewArgs) => {
 		});
 		const statNames = bySport({
 			baseball: ["Runs", "Allowed", "OPS", "ERA"],
+			moba: ["Kills", "Deaths", "Towers", "GPM"],
 			basketball: ["Points", "Allowed", "Rebounds", "Assists"],
 			football: ["Points", "Allowed", "PssYds", "RusYds"],
 			hockey: ["Goals", "Allowed"],
@@ -192,12 +194,14 @@ const updatePlayers = async ({ updateEvents }: ViewArgs) => {
 	) {
 		const startersStats = bySport({
 			baseball: ["war", "hr", "ba", "ops", "era", "ip"],
+			moba: ["gp", "winp", "k", "d", "a", "kda"],
 			basketball: ["gp", "min", "pts", "trb", "ast", "per"],
 			football: ["gp", "keyStats", "av"],
 			hockey: ["gp", "keyStats", "ops", "dps", "ps"],
 		} as const);
 		const leaderStats = bySport({
 			baseball: ["hr", "h", "w"],
+			moba: ["k", "d", "a"],
 			basketball: ["pts", "trb", "ast"],
 			football: ["pssYds", "rusYds", "recYds"],
 			hockey: ["g", "a", "pts"],

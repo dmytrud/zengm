@@ -25,6 +25,7 @@ export const formatPlayersWatchList = async (
 ) => {
 	const stats = bySport({
 		baseball: ["gp", "keyStats", "war"],
+		moba: ["gp", "winp", "k", "d", "a", "kda", "gpm", "xpm", "lh", "hd"],
 		basketball: [
 			"gp",
 			"min",

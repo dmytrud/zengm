@@ -197,6 +197,9 @@ const getStatsByPositions = (positions: string[]) => {
 			}
 			return new Set<PlayerStatAttr>([...stats, "war"]);
 		},
+		moba: () => {
+			return ["gp", "winp", "k", "d", "a", "kda", "gpm", "xpm", "lh", "hd"];
+		},
 		basketball: () => {
 			return [
 				"gp",

@@ -165,6 +165,7 @@ export const getHistoryTeam = (
 
 export const historyStats = bySport({
 	baseball: ["gp", "keyStats", "war"],
+	moba: ["gp", "winp", "k", "d", "a", "kda", "gpm"],
 	basketball: ["gp", "min", "pts", "trb", "ast", "per", "ewa"],
 	football: ["gp", "keyStats", "av"],
 	hockey: ["gp", "keyStats", "ops", "dps", "ps"],

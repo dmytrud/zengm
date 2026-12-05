@@ -282,6 +282,7 @@ const statTypeLabels: Record<string, DropdownLabel | undefined> = {
 	per36: makeResponsiveDropdownOption("Per 36", "Per 36 Minutes"),
 	totals: "Totals",
 	shotLocations: "Shot Locations and Feats",
+	support: "Support",
 
 	// Baseball
 	batting: "Batting",

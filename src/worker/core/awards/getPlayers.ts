@@ -71,7 +71,7 @@ const AWARD_STATS_SPECIAL = [
 	"numWon",
 	"numWonConsecutive",
 ];
-if (__SPORT === "basketball") {
+if (__SPORT === "basketball" && !__MOBA) {
 	AWARD_STATS_SPECIAL.push("teamWs");
 }
 export const AWARD_STATS_ALL = [...AWARD_STATS, ...AWARD_STATS_SPECIAL].filter(

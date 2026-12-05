@@ -27,6 +27,7 @@ const sortByPos = (p: {
 
 const stats = bySport({
 	baseball: ["keyStats"],
+	moba: ["k", "d", "a"],
 	basketball: ["pts", "trb", "ast"],
 	football: ["keyStats"],
 	hockey: ["keyStats"],

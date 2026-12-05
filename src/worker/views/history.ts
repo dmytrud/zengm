@@ -244,6 +244,7 @@ export default defineView({
 			});
 			const retiredStat = bySport({
 				baseball: "war",
+				moba: "w",
 				basketball: "ws",
 				football: "av",
 				hockey: "ps",

@@ -25,6 +25,7 @@ const getSummaryTeam = (summary: TradeSummary, i: 0 | 1) => {
 // Stats shown for players in trades
 export const TRADE_STATS = bySport({
 	baseball: ["gp", "keyStats", "war"],
+	moba: ["gp", "winp", "k", "d", "a", "kda"],
 	basketball: ["gp", "min", "pts", "trb", "ast", "per"],
 	football: ["gp", "keyStats", "av"],
 	hockey: ["gp", "keyStats", "ops", "dps", "ps"],

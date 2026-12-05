@@ -131,6 +131,7 @@ export default defineView({
 					"pc",
 					"gmsc",
 				],
+				moba: ["k", "d", "a", "lh", "dn", "gpm", "xpm", "nw", "hd", "td", "hh"],
 				basketball: [
 					"gs",
 					"min",
